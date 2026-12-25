@@ -1,0 +1,3 @@
+[submodule "src/freevgui"]
+	path = src/freevgui
+	url = https://github.com/FWGS/freevgui.git
