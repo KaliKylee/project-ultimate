@@ -1,0 +1,583 @@
+scorch
+{
+	scorch1		96	96	0.2
+      scorch2		88	88	0.2
+      scorch3		84	84	0.2
+}
+
+scorch1
+{
+	scorch1		100	100	0.2
+}
+
+scorch2
+{
+	scorch2		100	100	0.2
+}
+
+shot
+{
+	shot		6	6	0.5
+	shot1		6	6	0.5
+	shot2		6	6	0.5
+	shot3		6	6	0.5
+}
+
+shot_metal
+{
+	shot_metal1	4.5	4.5	0.5
+	shot_metal2	4.5	4.5	0.5
+	shot_metal3	4.5	4.5	0.5
+	shot_metal4	4.5	4.5	0.5
+}
+
+shot_wood
+{
+	shot_wood	3	3	0.5
+}
+
+shot_glass
+{
+	shot_glass1	4.5	4.5	0.5
+	shot_glass2	4.5	4.5	0.5
+	shot_glass3	4.5	4.5	0.5
+}
+
+shot_tile
+{
+	shot_tile1	5.5	4.5	0.5
+	shot_tile2	5.5	4.5	0.5
+}
+
+knife1
+{
+	knife1	       7	7	0.5
+}
+
+knife2
+{
+	knife2	       7	7	0.5
+}
+
+
+
+brains
+{
+	brains		40	40	0.2
+}
+
+redblood
+yellowblood
+{
+	blood1		40	40	0.2
+	blood2		40	40	0.2
+	blood3		40	40	0.2
+	blood4		40	40	0.2
+	blood6		40	40	0.2
+	blood7		40	40	0.2
+
+	blood1		28	28	0.2
+	blood2		28	28	0.2
+	blood3		28	28	0.2
+	blood4		28	28	0.2
+	blood6		28	28	0.2
+	blood7		28	28	0.2
+}
+
+bodyhurt_red
+{
+	hurt		28	28	0.2
+	hurt2		28	28	0.2
+}
+
+bodyhurt_yellow
+{
+	hurt		28	28	0.2
+	hurt2		28	28	0.2
+}
+
+// ENVIRONMENT DECALS
+
+hands
+{
+	hands		24	24	0.2
+}
+
+
+bloodofdead1
+{
+	blood1		40	40	0.2
+}
+
+bloodofdead2
+{
+	blood2		40	40	0.2
+}
+
+bloodofdead3
+{
+	blood3		40	40	0.2
+}
+
+bloodofdead4
+{
+	blood4		80	80	0.2
+}
+
+bloodofdead5
+{
+	blood5		40	40	0.2
+}
+
+bloodofdead6
+{
+	blood6		40	40	0.2
+}
+
+bloodofdead7
+{
+	blood7		40	40	0.2
+}
+
+
+bloodhands
+{
+	hands	40	40	0.3125
+}
+
+bloodstains
+{
+	bloodstains	64	64	0.375
+}
+
+bloodbigsplat1
+{
+	bloodbigsplat	64	64	0.25
+}
+
+bloodbigsplat2
+{
+	bloodbigsplat2	64	64	0.25
+}
+
+// Project: Ultimate - blood pools spreading under bodies (cl_dll/ultimate_blood.cpp):
+// the pool textures in 7 growing sizes
+ultpool_r1_1
+{
+	bloodpoolr1		18	18	0.5
+}
+
+ultpool_r1_2
+{
+	bloodpoolr1		30	30	0.5
+}
+
+ultpool_r1_3
+{
+	bloodpoolr1		42	42	0.5
+}
+
+ultpool_r1_4
+{
+	bloodpoolr1		54	54	0.5
+}
+
+ultpool_r1_5
+{
+	bloodpoolr1		66	66	0.5
+}
+
+ultpool_r1_6
+{
+	bloodpoolr1		78	78	0.5
+}
+
+ultpool_r1_7
+{
+	bloodpoolr1		92	92	0.5
+}
+
+ultpool_r2_1
+{
+	bloodpoolr2		18	18	0.5
+}
+
+ultpool_r2_2
+{
+	bloodpoolr2		30	30	0.5
+}
+
+ultpool_r2_3
+{
+	bloodpoolr2		42	42	0.5
+}
+
+ultpool_r2_4
+{
+	bloodpoolr2		54	54	0.5
+}
+
+ultpool_r2_5
+{
+	bloodpoolr2		66	66	0.5
+}
+
+ultpool_r2_6
+{
+	bloodpoolr2		78	78	0.5
+}
+
+ultpool_r2_7
+{
+	bloodpoolr2		92	92	0.5
+}
+
+ultpool_r3_1
+{
+	bloodpoolr3		18	18	0.5
+}
+
+ultpool_r3_2
+{
+	bloodpoolr3		30	30	0.5
+}
+
+ultpool_r3_3
+{
+	bloodpoolr3		42	42	0.5
+}
+
+ultpool_r3_4
+{
+	bloodpoolr3		54	54	0.5
+}
+
+ultpool_r3_5
+{
+	bloodpoolr3		66	66	0.5
+}
+
+ultpool_r3_6
+{
+	bloodpoolr3		78	78	0.5
+}
+
+ultpool_r3_7
+{
+	bloodpoolr3		92	92	0.5
+}
+
+ultpool_r4_1
+{
+	bloodpoolr4		18	18	0.5
+}
+
+ultpool_r4_2
+{
+	bloodpoolr4		30	30	0.5
+}
+
+ultpool_r4_3
+{
+	bloodpoolr4		42	42	0.5
+}
+
+ultpool_r4_4
+{
+	bloodpoolr4		54	54	0.5
+}
+
+ultpool_r4_5
+{
+	bloodpoolr4		66	66	0.5
+}
+
+ultpool_r4_6
+{
+	bloodpoolr4		78	78	0.5
+}
+
+ultpool_r4_7
+{
+	bloodpoolr4		92	92	0.5
+}
+
+ultpool_r5_1
+{
+	bloodpoolr5		18	18	0.5
+}
+
+ultpool_r5_2
+{
+	bloodpoolr5		30	30	0.5
+}
+
+ultpool_r5_3
+{
+	bloodpoolr5		42	42	0.5
+}
+
+ultpool_r5_4
+{
+	bloodpoolr5		54	54	0.5
+}
+
+ultpool_r5_5
+{
+	bloodpoolr5		66	66	0.5
+}
+
+ultpool_r5_6
+{
+	bloodpoolr5		78	78	0.5
+}
+
+ultpool_r5_7
+{
+	bloodpoolr5		92	92	0.5
+}
+
+ultpool_r6_1
+{
+	bloodpoolr6		18	18	0.5
+}
+
+ultpool_r6_2
+{
+	bloodpoolr6		30	30	0.5
+}
+
+ultpool_r6_3
+{
+	bloodpoolr6		42	42	0.5
+}
+
+ultpool_r6_4
+{
+	bloodpoolr6		54	54	0.5
+}
+
+ultpool_r6_5
+{
+	bloodpoolr6		66	66	0.5
+}
+
+ultpool_r6_6
+{
+	bloodpoolr6		78	78	0.5
+}
+
+ultpool_r6_7
+{
+	bloodpoolr6		92	92	0.5
+}
+
+ultpool_y1_1
+{
+	bloodpooly1		18	18	0.5
+}
+
+ultpool_y1_2
+{
+	bloodpooly1		30	30	0.5
+}
+
+ultpool_y1_3
+{
+	bloodpooly1		42	42	0.5
+}
+
+ultpool_y1_4
+{
+	bloodpooly1		54	54	0.5
+}
+
+ultpool_y1_5
+{
+	bloodpooly1		66	66	0.5
+}
+
+ultpool_y1_6
+{
+	bloodpooly1		78	78	0.5
+}
+
+ultpool_y1_7
+{
+	bloodpooly1		92	92	0.5
+}
+
+ultpool_y2_1
+{
+	bloodpooly2		18	18	0.5
+}
+
+ultpool_y2_2
+{
+	bloodpooly2		30	30	0.5
+}
+
+ultpool_y2_3
+{
+	bloodpooly2		42	42	0.5
+}
+
+ultpool_y2_4
+{
+	bloodpooly2		54	54	0.5
+}
+
+ultpool_y2_5
+{
+	bloodpooly2		66	66	0.5
+}
+
+ultpool_y2_6
+{
+	bloodpooly2		78	78	0.5
+}
+
+ultpool_y2_7
+{
+	bloodpooly2		92	92	0.5
+}
+
+ultpool_y3_1
+{
+	bloodpooly3		18	18	0.5
+}
+
+ultpool_y3_2
+{
+	bloodpooly3		30	30	0.5
+}
+
+ultpool_y3_3
+{
+	bloodpooly3		42	42	0.5
+}
+
+ultpool_y3_4
+{
+	bloodpooly3		54	54	0.5
+}
+
+ultpool_y3_5
+{
+	bloodpooly3		66	66	0.5
+}
+
+ultpool_y3_6
+{
+	bloodpooly3		78	78	0.5
+}
+
+ultpool_y3_7
+{
+	bloodpooly3		92	92	0.5
+}
+
+ultpool_y4_1
+{
+	bloodpooly4		18	18	0.5
+}
+
+ultpool_y4_2
+{
+	bloodpooly4		30	30	0.5
+}
+
+ultpool_y4_3
+{
+	bloodpooly4		42	42	0.5
+}
+
+ultpool_y4_4
+{
+	bloodpooly4		54	54	0.5
+}
+
+ultpool_y4_5
+{
+	bloodpooly4		66	66	0.5
+}
+
+ultpool_y4_6
+{
+	bloodpooly4		78	78	0.5
+}
+
+ultpool_y4_7
+{
+	bloodpooly4		92	92	0.5
+}
+
+ultpool_y5_1
+{
+	bloodpooly5		18	18	0.5
+}
+
+ultpool_y5_2
+{
+	bloodpooly5		30	30	0.5
+}
+
+ultpool_y5_3
+{
+	bloodpooly5		42	42	0.5
+}
+
+ultpool_y5_4
+{
+	bloodpooly5		54	54	0.5
+}
+
+ultpool_y5_5
+{
+	bloodpooly5		66	66	0.5
+}
+
+ultpool_y5_6
+{
+	bloodpooly5		78	78	0.5
+}
+
+ultpool_y5_7
+{
+	bloodpooly5		92	92	0.5
+}
+
+ultpool_y6_1
+{
+	bloodpooly6		18	18	0.5
+}
+
+ultpool_y6_2
+{
+	bloodpooly6		30	30	0.5
+}
+
+ultpool_y6_3
+{
+	bloodpooly6		42	42	0.5
+}
+
+ultpool_y6_4
+{
+	bloodpooly6		54	54	0.5
+}
+
+ultpool_y6_5
+{
+	bloodpooly6		66	66	0.5
+}
+
+ultpool_y6_6
+{
+	bloodpooly6		78	78	0.5
+}
+
+ultpool_y6_7
+{
+	bloodpooly6		92	92	0.5
+}

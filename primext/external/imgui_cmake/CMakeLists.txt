@@ -1,0 +1,8 @@
+cmake_minimum_required(VERSION 3.15)
+project(imgui CXX)
+set(S ${CMAKE_CURRENT_SOURCE_DIR}/../imgui)
+add_library(imgui STATIC ${S}/imgui.cpp ${S}/imgui_draw.cpp ${S}/imgui_tables.cpp ${S}/imgui_widgets.cpp ${S}/imgui_demo.cpp)
+target_include_directories(imgui PUBLIC $<BUILD_INTERFACE:${S}> $<INSTALL_INTERFACE:include>)
+install(TARGETS imgui EXPORT imguiTargets ARCHIVE DESTINATION lib)
+install(FILES ${S}/imgui.h ${S}/imconfig.h ${S}/imgui_internal.h ${S}/imstb_rectpack.h ${S}/imstb_textedit.h ${S}/imstb_truetype.h DESTINATION include)
+install(EXPORT imguiTargets NAMESPACE imgui:: FILE imgui-config.cmake DESTINATION share/imgui)
