@@ -1138,7 +1138,7 @@ void CLaserSpotTEST::Suspend( float flSuspendTime )
 {
 pev->effects |= EF_NODRAW;
 
-SetThink( Revive );
+SetThink( &CLaserSpotTEST::Revive );
 pev->nextthink = gpGlobals->time + flSuspendTime;
 }
 

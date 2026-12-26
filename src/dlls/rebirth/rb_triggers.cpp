@@ -315,7 +315,7 @@ void CTriggerDialog::Use( CBaseEntity *pActivator, CBaseEntity *pCaller, USE_TYP
 		UTIL_ShowMessage( STRING(pev->noise), pPlayer );
 		EMIT_SOUND(ENT(pev), CHAN_ITEM, "player/menu_on.wav", 0.9, ATTN_NORM); 
 
-		SetThink ( ResponsesList );//enviar la lista de respuestas en 5 segundos
+		SetThink ( &CTriggerDialog::ResponsesList );//enviar la lista de respuestas en 5 segundos
 		pev->nextthink = gpGlobals->time + 2.5;//EDIT: 5 no es demasiado?? Hagamos la mitad
 	}
 }
@@ -329,7 +329,7 @@ void CTriggerDialog::ResponsesList()
 	UTIL_ShowMessage( STRING(pev->message), pPlayer );
 	EMIT_SOUND(ENT(pev), CHAN_ITEM, "player/menu_on.wav", 0.9, ATTN_NORM); 
 
-	SetThink ( ButtonsThink );//pasar al think para comprobar cada boton
+	SetThink ( &CTriggerDialog::ButtonsThink );//pasar al think para comprobar cada boton
 	pev->nextthink = gpGlobals->time + 2.5;//pasar a responder en 5 segundos
 }
 
@@ -355,7 +355,7 @@ void CTriggerDialog::ButtonsThink()
 
 			FireTargets( STRING(fh_FireRespOne), this, this, USE_TOGGLE, 0 );//use on?
 
-			SetThink ( HisResponse1 );//pasar al think de la respuesta del otro
+			SetThink ( &CTriggerDialog::HisResponse1 );//pasar al think de la respuesta del otro
 //			pev->nextthink = gpGlobals->time + fh_DelayTheirResponse;//pasar a responder en X segundos
 			pev->nextthink = gpGlobals->time + 2.5;//pasar a responder en X segundos
 				
@@ -370,7 +370,7 @@ void CTriggerDialog::ButtonsThink()
 
 			FireTargets( STRING(fh_FireRespTwo), this, this, USE_TOGGLE, 0 );
 
-			SetThink ( HisResponse2 );//pasar al think de la respuesta del otro
+			SetThink ( &CTriggerDialog::HisResponse2 );//pasar al think de la respuesta del otro
 //			pev->nextthink = gpGlobals->time + fh_DelayTheirResponse;//pasar a responder en X segundos
 			pev->nextthink = gpGlobals->time + 2.5;//pasar a responder en X segundos
 						
@@ -384,7 +384,7 @@ void CTriggerDialog::ButtonsThink()
 
 			FireTargets( STRING(fh_FireRespThird), this, this, USE_TOGGLE, 0 );
 
-			SetThink ( HisResponse3 );//pasar al think de la respuesta del otro
+			SetThink ( &CTriggerDialog::HisResponse3 );//pasar al think de la respuesta del otro
 //			pev->nextthink = gpGlobals->time + fh_DelayTheirResponse;//pasar a responder en X segundos
 			pev->nextthink = gpGlobals->time + 2.5;//pasar a responder en X segundos
 			
@@ -402,7 +402,7 @@ void CTriggerDialog::HisResponse1()
 	UTIL_ShowMessageAll( STRING(pev->noise1) );		
 	EMIT_SOUND(ENT(pev), CHAN_ITEM, "player/menu_on.wav", 0.9, ATTN_NORM); 
 
-	SetThink ( FireAfterResponse );
+	SetThink ( &CTriggerDialog::FireAfterResponse );
 	pev->nextthink = gpGlobals->time + fh_FireAfterDelay;
 }
 
@@ -413,7 +413,7 @@ void CTriggerDialog::HisResponse2()
 	UTIL_ShowMessageAll( STRING(pev->noise2) );		
 	EMIT_SOUND(ENT(pev), CHAN_ITEM, "player/menu_on.wav", 0.9, ATTN_NORM); 
 
-	SetThink ( FireAfterResponse );
+	SetThink ( &CTriggerDialog::FireAfterResponse );
 	pev->nextthink = gpGlobals->time + fh_FireAfterDelay;
 }
 
@@ -424,7 +424,7 @@ void CTriggerDialog::HisResponse3()
 	UTIL_ShowMessageAll( STRING(pev->noise3) );		
 	EMIT_SOUND(ENT(pev), CHAN_ITEM, "player/menu_on.wav", 0.9, ATTN_NORM); 
 
-	SetThink ( FireAfterResponse );
+	SetThink ( &CTriggerDialog::FireAfterResponse );
 	pev->nextthink = gpGlobals->time + fh_FireAfterDelay;
 }
 
@@ -514,7 +514,7 @@ void CTriggerCkeckPoints::Use( CBaseEntity *pActivator, CBaseEntity *pCaller, US
 {
 	ALERT ( at_console, "Total Points Acumulated: %f\n", CVAR_GET_FLOAT( "totaldialogpoints" )); 
 
-	SetThink ( PointsCheck );//pasar al think del check...
+	SetThink ( &CTriggerCkeckPoints::PointsCheck );//pasar al think del check...
 	pev->nextthink = gpGlobals->time + 5;//... en 5 segundos
 }
 
@@ -682,7 +682,6 @@ void CXPPoits::Use( CBaseEntity *pActivator, CBaseEntity *pCaller, USE_TYPE useT
 	else
 	{
 		UTIL_ShowMessageAll( STRING(pev->noise2) );	//dont have points
-		FireTargets( STRING(pev->enemy), this, this, USE_TOGGLE, 0 );
 	}
 
 }

@@ -16,7 +16,9 @@
 //The triangle API uses OpenGL constants for certain functions.
 #include "windows_lean.h"
 
-#ifdef __APPLE__
+#if defined(ULT_NO_GL_HEADERS) && !defined(__ANDROID__)
+#include "../gl_shim.h"
+#elif defined(__APPLE__)
 #include <TargetConditionals.h>
 #if TARGET_OS_IOS
 #include <OpenGLES/ES1/gl.h>

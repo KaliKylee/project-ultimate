@@ -1503,7 +1503,7 @@ void CAK74::SecondaryAttack()
 {
 	if (! Swing( 1 ))
 	{
-		SetThink( SwingAgain );
+		SetThink( &CAK74::SwingAgain );
 		pev->nextthink = gpGlobals->time + 0.5; //0.1
 	}
 /*
@@ -1667,7 +1667,7 @@ int CAK74::Swing( int fFirst )
 		m_flNextSecondaryAttack = UTIL_WeaponTimeBase() + 0.7; //UTIL_WeaponTimeBase() + 0.25;
 		m_flNextPrimaryAttack = UTIL_WeaponTimeBase() + 0.9;
 
-		SetThink( Smack );
+		SetThink( &CAK74::Smack );
 		pev->nextthink = UTIL_WeaponTimeBase() + 0.8; //0.2;
 
 															//0.7

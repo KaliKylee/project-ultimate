@@ -49,6 +49,12 @@
 #include <climits>
 #include <cstdarg>
 typedef unsigned char BYTE;
+#ifndef TRUE
+#define TRUE 1
+#endif
+#ifndef FALSE
+#define FALSE 0
+#endif
 #define MAX_PATH PATH_MAX
 #if !defined(PATH_MAX)
 #define PATH_MAX 4096

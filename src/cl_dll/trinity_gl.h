@@ -22,6 +22,9 @@
 #undef GetCurrentTime
 #endif
 
+#if defined(__ANDROID__) || defined(ULT_NO_GL_HEADERS)
+#include "gl_shim.h"
+#else
 #include <GL/gl.h>
 #include <GL/glu.h>
 #include <GL/glext.h>
@@ -29,6 +32,7 @@
 #if !defined(_WIN32)
 #include <GL/glx.h>
 #define wglGetProcAddress(name) glXGetProcAddressARB((const GLubyte *)(name))
+#endif
 #endif
 
 // Trinity's old glext.h used these names; modern headers may omit the NV/ATI bits

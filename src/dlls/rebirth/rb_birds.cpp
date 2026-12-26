@@ -246,7 +246,7 @@ void CBirdFlyerFlock :: SpawnFlock()
 		
 		pBoid->pev->frame = 0;
 		pBoid->pev->nextthink = gpGlobals->time + 0.2;
-		pBoid->SetThink( CBirdFlyer :: IdleThink );
+		pBoid->SetThink( &CBirdFlyer :: IdleThink );
 
 		if ( pBoid != pLeader ) 
 		{
@@ -264,7 +264,7 @@ void CBirdFlyer :: Spawn( )
 	
 	pev->frame = 0;
 	pev->nextthink = gpGlobals->time + 0.1;
-	SetThink( IdleThink );
+	SetThink( &CBirdFlyer::IdleThink );
 //	if (pev->frags != 1) //si no esta seteado el NO SOUND, entonces habilitarlo
 //		pev->frags	= 0;
 
@@ -342,7 +342,7 @@ KilledResult CBirdFlyer :: Killed( entvars_t *pevInflictor, entvars_t *pevAttack
 	UTIL_SetSize( pev, Vector(0,0,0), Vector(0,0,0) );
 	pev->movetype = MOVETYPE_TOSS;
 
-	SetThink ( FallHack );
+	SetThink ( &CBirdFlyer::FallHack );
 	pev->nextthink = gpGlobals->time + 0.1;
 	return KilledResult();
 }
@@ -422,7 +422,7 @@ void CBirdFlyer :: IdleThink()
 	// see if there's a client in the same pvs as the monster
 	if ( !FNullEnt( FIND_CLIENT_IN_PVS( edict() ) ) )
 	{
-		SetThink( Start );
+		SetThink( &CBirdFlyer::Start );
 		pev->nextthink = gpGlobals->time + 0.1;
 	}
 }
@@ -436,11 +436,11 @@ void CBirdFlyer :: Start()
 
 	if ( IsLeader() )
 	{
-		SetThink( FlockLeaderThink );
+		SetThink( &CBirdFlyer::FlockLeaderThink );
 	}
 	else
 	{
-		SetThink( FlockFollowerThink );
+		SetThink( &CBirdFlyer::FlockFollowerThink );
 	}
 
 /*
@@ -494,7 +494,7 @@ void CBirdFlyer :: FormFlock()
 		}
 	}
 
-	SetThink( IdleThink );// now that flock is formed, go to idle and wait for a player to come along.
+	SetThink( &CBirdFlyer::IdleThink );// now that flock is formed, go to idle and wait for a player to come along.
 	pev->nextthink = gpGlobals->time;
 }
  
@@ -730,7 +730,7 @@ void CBirdFlyer :: FlockFollowerThink()
 	if ( IsLeader() || !InSquad() )
 	{
 		// the leader has been killed and this flyer suddenly finds himself the leader. 
-		SetThink ( FlockLeaderThink );
+		SetThink ( &CBirdFlyer::FlockLeaderThink );
 		return;
 	}
 

@@ -1220,7 +1220,7 @@ void SpawnExplosion2( Vector center, float randomRange, float time, int magnitud
 	pExplosion->pev->spawnflags |= SF_ENVEXPLOSION_NODAMAGE;
 
 	pExplosion->Spawn();
-	pExplosion->SetThink( CBaseEntity::SUB_CallUseToggle );
+	pExplosion->SetThink( &CBaseEntity::SUB_CallUseToggle );
 	pExplosion->pev->nextthink = gpGlobals->time + time;
 }
 void CRobot::DeathEffect()
@@ -1320,7 +1320,7 @@ void CRobot :: RunTask ( Task_t *pTask )
 			pev->rendercolor.z = 0;
 			StopAnimation();
 			pev->nextthink = gpGlobals->time + 0.15;
-			SetThink( SUB_Remove );
+			SetThink( &CRobot::SUB_Remove );
 			int i;
 			int parts = MODEL_FRAMES( gGargGibModel2 );
 			for ( i = 0; i < 10; i++ )
@@ -1339,7 +1339,7 @@ void CRobot :: RunTask ( Task_t *pTask )
 				pGib->pev->origin = pev->origin;
 				pGib->pev->velocity = UTIL_RandomBloodVector() * RANDOM_FLOAT( 300, 500 );
 				pGib->pev->nextthink = gpGlobals->time + 1.25;
-				pGib->SetThink( SUB_FadeOut );
+				pGib->SetThink( &CRobot::SUB_FadeOut );
 			}
 			MESSAGE_BEGIN( MSG_PVS, SVC_TEMPENTITY, pev->origin );
 				WRITE_BYTE( TE_BREAKMODEL);
@@ -2659,7 +2659,7 @@ void CRobotRepel::Spawn()
 	Precache( );
 	pev->solid = SOLID_NOT;
 
-	SetUse( RepelUse );
+	SetUse( &CRobotRepel::RepelUse );
 }
 
 void CRobotRepel::Precache()
@@ -2689,7 +2689,7 @@ void CRobotRepel::RepelUse ( CBaseEntity *pActivator, CBaseEntity *pCaller, USE_
 	pBeam->PointEntInit( pev->origin + Vector(0,0,112), pGrunt->entindex() );
 	pBeam->SetFlags( BEAM_FSOLID );
 	pBeam->SetColor( 255, 255, 255 );
-	pBeam->SetThink( SUB_Remove );
+	pBeam->SetThink( &CRobotRepel::SUB_Remove );
 	pBeam->pev->nextthink = gpGlobals->time + -4096.0 * tr.flFraction / pGrunt->pev->velocity.z + 0.5;
 
 	UTIL_Remove( this );

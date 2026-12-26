@@ -46,14 +46,14 @@ CRBGrenade *CRBGrenade:: FlashShootTimed( entvars_t *pevOwner, Vector vecStart, 
 	pGrenade->pev->angles = UTIL_VecToAngles(pGrenade->pev->velocity);
 	pGrenade->pev->owner = ENT(pevOwner);
 	
-	pGrenade->SetTouch( BounceTouch );	// Bounce if touched
+	pGrenade->SetTouch( &CRBGrenade::BounceTouch );	// Bounce if touched
 	
 	// Take one second off of the desired detonation time and set the think to PreDetonate. PreDetonate
 	// will insert a DANGER sound into the world sound list and delay detonation for one second so that 
 	// the grenade explodes after the exact amount of time specified in the call to ShootTimed(). 
 
 	pGrenade->pev->dmgtime = gpGlobals->time + time;
-	pGrenade->SetThink( FlashTumbleThink );
+	pGrenade->SetThink( &CRBGrenade::FlashTumbleThink );
 	pGrenade->pev->nextthink = gpGlobals->time + 0.1;
 	if (time < 0.1)
 	{
@@ -96,7 +96,7 @@ void CRBGrenade:: FlashTumbleThink()
 
 	if (pev->dmgtime <= gpGlobals->time)
 	{
-		SetThink( SmokeDetonate );//Detonate
+		SetThink( &CRBGrenade::SmokeDetonate );//Detonate
 	}
 
 	if (pev->waterlevel != 0)
@@ -178,14 +178,14 @@ pGrenade->pev->owner = ENT(pevOwner);
 //pGrenade->SetTouch( BounceTouch ); // Bounce if touched
 	
 // Explode on contact
-pGrenade->SetTouch( ClusterDetonate );
+pGrenade->SetTouch( &CRBGrenade::ClusterDetonate );
 
 // Take one second off of the desired detonation time and set the think to PreDetonate. PreDetonate
 // will insert a DANGER sound into the world sound list and delay detonation for one second so that 
 // the grenade explodes after the exact amount of time specified in the call to ShootTimed(). 
 
 pGrenade->pev->dmgtime = gpGlobals->time + time;
-pGrenade->SetThink( DangerSoundThink );
+pGrenade->SetThink( &CRBGrenade::DangerSoundThink );
 
 pGrenade->pev->nextthink = gpGlobals->time + 0.1;
 if (time < 0.1)
@@ -260,7 +260,7 @@ CRBGrenade *CRBGrenade:: ShootFragment( entvars_t *pevOwner, Vector vecStart, Ve
 	pGrenade->pev->angles = UTIL_VecToAngles(pGrenade->pev->velocity);
 	pGrenade->pev->owner = ENT(pevOwner);
 	
-	pGrenade->SetTouch( BounceTouch );	// Bounce if touched
+	pGrenade->SetTouch( &CRBGrenade::BounceTouch );	// Bounce if touched
 	
 	//pGrenade->FragGibs ();
 	// Take one second off of the desired detonation time and set the think to PreDetonate. PreDetonate
@@ -268,7 +268,7 @@ CRBGrenade *CRBGrenade:: ShootFragment( entvars_t *pevOwner, Vector vecStart, Ve
 	// the grenade explodes after the exact amount of time specified in the call to ShootTimed(). 
 
 	pGrenade->pev->dmgtime = gpGlobals->time + time;
-	pGrenade->SetThink( TumbleThink );
+	pGrenade->SetThink( &CRBGrenade::TumbleThink );
 	pGrenade->pev->nextthink = gpGlobals->time + 0.1;
 	if (time < 0.1)
 	{
@@ -322,10 +322,10 @@ CRBGrenade *CRBGrenade::ShootFlashbang( entvars_t *pevOwner, Vector vecStart, Ve
   pGrenade->pev->angles = UTIL_VecToAngles(pGrenade->pev->velocity);
   pGrenade->pev->owner = ENT(pevOwner);
   // we'll use the handgrenade's bouncetouch
-  pGrenade->SetTouch( BounceTouch );
+  pGrenade->SetTouch( &CRBGrenade::BounceTouch );
   // this is when our flashbang is going to explode
   pGrenade->pev->dmgtime = gpGlobals->time + time;
-  pGrenade->SetThink( TumbleThink );
+  pGrenade->SetThink( &CRBGrenade::TumbleThink );
   // just some cosmetic stuff here
   pGrenade->pev->avelocity.y = RANDOM_FLOAT ( -5, -20 );
   pGrenade->pev->nextthink = gpGlobals->time + 0.1;
@@ -459,11 +459,11 @@ void CRBGrenade::Flash( TraceResult *pTrace )
   pev->effects |= EF_NODRAW;
   // emit some smoke, & remove self.
 //  ALERT( at_console, "> Iniciando Humo... \n");
-  SetThink( Smoke );
+  SetThink( &CRBGrenade::Smoke );
   pev->velocity = g_vecZero;
   pev->nextthink = gpGlobals->time + 0.3;
 
-  SetThink( RestoreVol );
+  SetThink( &CRBGrenade::RestoreVol );
   pev->nextthink = gpGlobals->time + 5;
 //  ALERT( at_console, "> Restaurando Sonido en 5 segs \n");
 
@@ -479,14 +479,14 @@ CRBGrenade *CRBGrenade:: ShootTimedCz( entvars_t *pevOwner, Vector vecStart, Vec
 	pGrenade->pev->angles = UTIL_VecToAngles(pGrenade->pev->velocity);
 	pGrenade->pev->owner = ENT(pevOwner);
 	
-	pGrenade->SetTouch( BounceTouch );	// Bounce if touched
+	pGrenade->SetTouch( &CRBGrenade::BounceTouch );	// Bounce if touched
 	
 	// Take one second off of the desired detonation time and set the think to PreDetonate. PreDetonate
 	// will insert a DANGER sound into the world sound list and delay detonation for one second so that 
 	// the grenade explodes after the exact amount of time specified in the call to ShootTimed(). 
 
 	pGrenade->pev->dmgtime = gpGlobals->time + time;
-	pGrenade->SetThink( TumbleThink );
+	pGrenade->SetThink( &CRBGrenade::TumbleThink );
 	pGrenade->pev->nextthink = gpGlobals->time + 0.1;
 	if (time < 0.1)
 	{
@@ -531,14 +531,14 @@ CRBGrenade *CRBGrenade:: ShootTimedCombine( entvars_t *pevOwner, Vector vecStart
 	pGrenade->pev->angles = UTIL_VecToAngles(pGrenade->pev->velocity);
 	pGrenade->pev->owner = ENT(pevOwner);
 	
-	pGrenade->SetTouch( BounceTouch );	// Bounce if touched
+	pGrenade->SetTouch( &CRBGrenade::BounceTouch );	// Bounce if touched
 	
 	// Take one second off of the desired detonation time and set the think to PreDetonate. PreDetonate
 	// will insert a DANGER sound into the world sound list and delay detonation for one second so that 
 	// the grenade explodes after the exact amount of time specified in the call to ShootTimed(). 
 
 	pGrenade->pev->dmgtime = gpGlobals->time + time;
-	pGrenade->SetThink( TumbleThink );
+	pGrenade->SetThink( &CRBGrenade::TumbleThink );
 	pGrenade->pev->nextthink = gpGlobals->time + 0.1;
 	if (time < 0.1)
 	{
@@ -588,14 +588,14 @@ CRBGrenade *CRBGrenade:: ShootTimedPlayer( entvars_t *pevOwner, Vector vecStart,
 	pGrenade->pev->angles = UTIL_VecToAngles(pGrenade->pev->velocity);
 	pGrenade->pev->owner = ENT(pevOwner);
 	
-	pGrenade->SetTouch( BounceTouch );	// Bounce if touched
+	pGrenade->SetTouch( &CRBGrenade::BounceTouch );	// Bounce if touched
 	
 	// Take one second off of the desired detonation time and set the think to PreDetonate. PreDetonate
 	// will insert a DANGER sound into the world sound list and delay detonation for one second so that 
 	// the grenade explodes after the exact amount of time specified in the call to ShootTimed(). 
 
 	pGrenade->pev->dmgtime = gpGlobals->time + time;
-	pGrenade->SetThink( TumbleThink );
+	pGrenade->SetThink( &CRBGrenade::TumbleThink );
 	RB_Nextthink( pGrenade,  0.1 );
 	if (time < 0.1)
 	{
@@ -653,10 +653,10 @@ CRBGrenade *CRBGrenade:: ShootC4( entvars_t *pevOwner, Vector vecStart, Vector v
 	pGrenade->pev->owner = ENT(pevOwner);
 	
 //	pGrenade->SetTouch( BounceTouch );	// Bounce if touched
-	pGrenade->SetTouch( SlideTouch );
+	pGrenade->SetTouch( &CRBGrenade::SlideTouch );
 
 	pGrenade->pev->dmgtime = gpGlobals->time + time;
-	pGrenade->SetThink( TumbleThink );
+	pGrenade->SetThink( &CRBGrenade::TumbleThink );
 	pGrenade->pev->nextthink = gpGlobals->time + 0.1;
 	if (time < 0.1)
 	{
@@ -697,14 +697,14 @@ pGrenade->pev->angles = UTIL_VecToAngles(pGrenade->pev->velocity);
 pGrenade->pev->owner = ENT(pevOwner);
 
 //pGrenade->SetTouch( ExplodeTouch );
-pGrenade->SetTouch( BounceTouch ); // Bounce if touched
+pGrenade->SetTouch( &CRBGrenade::BounceTouch ); // Bounce if touched
 
 // Take one second off of the desired detonation time and set the think to PreDetonate. PreDetonate
 // will insert a DANGER sound into the world sound list and delay detonation for one second so that 
 // the grenade explodes after the exact amount of time specified in the call to ShootTimed(). 
 
 pGrenade->pev->dmgtime = gpGlobals->time + time;
-pGrenade->SetThink( SmokeTumbleThink );
+pGrenade->SetThink( &CRBGrenade::SmokeTumbleThink );
 
 pGrenade->pev->nextthink = gpGlobals->time + 0.1;
 if (time < 0.1)
@@ -763,7 +763,7 @@ CSoundEnt::InsertSound ( bits_SOUND_DANGER, pev->origin + pev->velocity * (pev->
 
 if (pev->dmgtime <= gpGlobals->time)
 {
-SetThink( SmokeDetonate );
+SetThink( &CRBGrenade::SmokeDetonate );
 }
 
 if (pev->waterlevel != 0)
@@ -952,10 +952,10 @@ CRBGrenade *CRBGrenade::ShootSfera( entvars_t *pevOwner, Vector vecStart, Vector
   pGrenade->pev->angles = UTIL_VecToAngles(pGrenade->pev->velocity);
   pGrenade->pev->owner = ENT(pevOwner);
 
-  pGrenade->SetTouch( BounceTouch );
+  pGrenade->SetTouch( &CRBGrenade::BounceTouch );
 
   pGrenade->pev->dmgtime = gpGlobals->time + time;
-  pGrenade->SetThink( TumbleThink );
+  pGrenade->SetThink( &CRBGrenade::TumbleThink );
 
   pGrenade->pev->avelocity.y = RANDOM_FLOAT ( -5, -20 );
   pGrenade->pev->nextthink = gpGlobals->time + 0.1;

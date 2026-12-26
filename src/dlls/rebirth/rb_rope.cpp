@@ -119,7 +119,7 @@ void CPys_Rope::Spawn()
 
 	pev->body = (pev->spawnflags & START_ON) != 0;
 
-	SetThink (Think);
+	SetThink (&CPys_Rope::Think);
 	pev->nextthink = gpGlobals->time + 1.0;
 }
 

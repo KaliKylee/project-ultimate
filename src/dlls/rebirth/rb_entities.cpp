@@ -598,7 +598,7 @@ void CTestMiniEffect::TestThink()
 
 void CTestMiniEffect::Use( CBaseEntity *pActivator, CBaseEntity *pCaller, USE_TYPE useType, float value )
 {
-	SetThink( TestThink );
+	SetThink( &CTestMiniEffect::TestThink );
 	pev->nextthink = gpGlobals->time + 0.1;
 	m_flStartTime = gpGlobals->time;
 }
@@ -753,7 +753,7 @@ void CEnvSky :: Spawn ()
 	pev->effects &= ~EF_NODRAW;
 	pev->effects |= RB_EF_SKYCAMERA | RB_EF_MERGE_VISIBILITY;
 
-	SetThink (Think);
+	SetThink (&CEnvSky::Think);
 	pev->nextthink = gpGlobals->time + 1.0;
 }
 
@@ -1573,7 +1573,7 @@ void CPropDoor :: Spawn( )
 
 void CPropDoor :: Use( CBaseEntity *pActivator, CBaseEntity *pCaller, USE_TYPE useType, float value )
 {
-	SetThink(OpenDoor);
+	SetThink(&CPropDoor::OpenDoor);
 	pev->nextthink = gpGlobals->time + 0.1;
 }
 
@@ -1789,9 +1789,9 @@ void CFuncCollideWall :: Spawn()
 	if ( pev->spawnflags & SF_WALL_START_OFF )
 		TurnOff();
 				
-	SetThink (Think);
+	SetThink (&CFuncCollideWall::Think);
 	pev->nextthink = gpGlobals->time + 0.01;
-	SetTouch (Touch);
+	SetTouch (&CFuncCollideWall::Touch);
 	pev->nextthink = gpGlobals->time + 0.01;
 }
 
@@ -2030,7 +2030,7 @@ void CFuncWallDetail :: Spawn()
 	UTIL_SetOrigin(pev, pev->origin);		// set size and link into world
 	UTIL_SetSize(pev, pev->mins, pev->maxs);
 
-	SetThink (Think);
+	SetThink (&CFuncWallDetail::Think);
 	pev->nextthink = gpGlobals->time + 0.1;
 }
 
@@ -2154,7 +2154,7 @@ void CFuncShine :: Spawn ()
 	{
 		ALERT (at_console, "CFuncShine Spawn in <ON> Mode\nNextthink in 0.5 Seconds\n");
 
-		SetThink( TurnOn );
+		SetThink( &CFuncShine::TurnOn );
 		pev->nextthink = gpGlobals->time + 0.5;
 	}
 }
@@ -2299,7 +2299,7 @@ void CFuncTButton::Spawn()
 	pev->owner		= NULL;
 
 	// On lance le Think
-	SetThink( CFuncTButton::BThink );
+	SetThink( &CFuncTButton::BThink );
 	RB_Nextthink( this,  0 );
 }
 
@@ -3324,7 +3324,7 @@ If the material is "plaster" let's do more movement.
 	pev->health -= flDamage;
 	if (pev->health <= 0)
 	{
-		SetThink ( Die );		
+		SetThink ( &CPhy::Die );		
 		pev->nextthink = gpGlobals->time + pev->speed;
 
 		pev->takedamage = DAMAGE_NO;
@@ -3510,7 +3510,7 @@ void CPhy::Die()
 	// Fire targets on break
 	SUB_UseTargets( NULL, USE_TOGGLE, 0 );
 
-	SetThink( SUB_Remove );
+	SetThink( &CPhy::SUB_Remove );
 	pev->nextthink = pev->ltime + 0.1;
 	if ( m_iszSpawnObject )
 		CBaseEntity::Create( (char *)STRING(m_iszSpawnObject), VecBModelOrigin(pev), pev->angles, edict() );
@@ -3570,7 +3570,7 @@ void CFuncLamp :: Use( CBaseEntity *pActivator, CBaseEntity *pCaller, USE_TYPE u
 			pev->frame = 0;//light texture is on
 			m_iState = STATE_TURN_ON;
 			LIGHT_STYLE(m_iStyle, "mmamammmmammamamaaamammma");
-			SetThink( Flicker );
+			SetThink( &CFuncLamp::Flicker );
 			pev->nextthink = gpGlobals->time + m_flDelay;
 		}
 		else
@@ -3644,7 +3644,7 @@ void CFuncLamp::Die()
 	else
 	{         //simple randomization
 		pev->impulse = RANDOM_LONG(1, 2);
-		SetThink( Flicker );
+		SetThink( &CFuncLamp::Flicker );
 		pev->nextthink = 0.1 + (RANDOM_LONG(1, 2) * 0.1);
 	}
 
@@ -3737,7 +3737,7 @@ void CCoin::Spawn()
 	UTIL_SetOrigin( pev, pev->origin );
 	UTIL_SetSize(pev, Vector(-10, -10, 0), Vector(10, 10, 10));
 		
-	SetTouch( ItemTouch );
+	SetTouch( &CCoin::ItemTouch );
 }
 
 LINK_ENTITY_TO_CLASS(xp_point_coin, CCoin);
@@ -3919,7 +3919,7 @@ void CGoldCoin::Spawn()
 	UTIL_SetOrigin( pev, pev->origin );
 	UTIL_SetSize(pev, Vector(-5, -5, 0), Vector(5, 5, 5));
 	
-	SetTouch( ItemTouch );
+	SetTouch( &CGoldCoin::ItemTouch );
 }
 
 LINK_ENTITY_TO_CLASS(xp_point_gold, CGoldCoin);
@@ -3975,7 +3975,7 @@ void CPlateCoin::Spawn()
 	UTIL_SetOrigin( pev, pev->origin );
 	UTIL_SetSize(pev, Vector(-5, -5, 0), Vector(5, 5, 5));
 		
-	SetTouch( ItemTouch );
+	SetTouch( &CPlateCoin::ItemTouch );
 }
 
 LINK_ENTITY_TO_CLASS(xp_point_plate, CPlateCoin);
@@ -4025,7 +4025,7 @@ void CBrownCoin::Spawn()
 	UTIL_SetOrigin( pev, pev->origin );
 	UTIL_SetSize(pev, Vector(-5, -5, 0), Vector(5, 5, 5));
 		
-	SetTouch( ItemTouch );
+	SetTouch( &CBrownCoin::ItemTouch );
 }
 
 LINK_ENTITY_TO_CLASS(xp_point_brown, CBrownCoin);
@@ -4199,7 +4199,7 @@ void CBullet:: Spawn()
 		WRITE_BYTE( 100 );	// brightness
 	MESSAGE_END();  // move PHS/PVS data sending into here (SEND_ALL, SEND_PVS, SEND_PHS)
 		  
-	SetThink( PreThink );             // Das hier ist geÃ¤ndert
+	SetThink( &CBullet::PreThink );             // Das hier ist geÃ¤ndert
     pev->nextthink = gpGlobals->time + 0.2;
 
 //	SetThink( Think );

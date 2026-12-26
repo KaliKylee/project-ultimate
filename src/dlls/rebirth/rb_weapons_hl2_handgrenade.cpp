@@ -1167,7 +1167,7 @@ void CHL2HandGrenade::Holster()
 	{
 		// no more grenades!
 		m_pPlayer->pev->weapons &= ~(1<<WEAPON_HL_HANDGRENADE);
-		SetThink( DestroyItem );
+		SetThink( &CHL2HandGrenade::DestroyItem );
 		pev->nextthink = gpGlobals->time + 0.1;
 	}
 

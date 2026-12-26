@@ -194,8 +194,8 @@ void CSoul :: Spawn()
 	SET_MODEL(ENT( pev ), "models/combine_ball.mdl");
 	UTIL_SetSize( pev, Vector( -4, -4, -4 ), Vector( 4, 4, 4 ) );
 
-	SetTouch( DieTouch );
-	SetThink( StartTrack );
+	SetTouch( &CSoul::DieTouch );
+	SetThink( &CSoul::StartTrack );
 
 	edict_t *pSoundEnt = pev->owner;
 	if ( !pSoundEnt )
@@ -279,8 +279,8 @@ void CSoul :: StartTrack ()
 {
 	IgniteTrail();
 
-	SetTouch( TrackTouch );
-	SetThink( TrackTarget );
+	SetTouch( &CSoul::TrackTouch );
+	SetThink( &CSoul::TrackTarget );
 
 	pev->nextthink = gpGlobals->time + 0.1;
 }
@@ -292,9 +292,9 @@ void CSoul :: StartDart ()
 {
 	IgniteTrail();
 
-	SetTouch( DartTouch );
+	SetTouch( &CSoul::DartTouch );
 
-	SetThink( SUB_Remove );
+	SetThink( &CSoul::SUB_Remove );
 	pev->nextthink = gpGlobals->time + 4;
 }
 
@@ -367,7 +367,7 @@ void CSoul :: TrackTarget ()
 	if (gpGlobals->time > m_flStopAttack)
 	{
 		SetTouch( NULL );
-		SetThink( SUB_Remove );
+		SetThink( &CSoul::SUB_Remove );
 		pev->nextthink = gpGlobals->time + 0.1;
 		return;
 	}
@@ -550,7 +550,7 @@ void CSoul::DieTouch ( CBaseEntity *pOther )
 	pev->modelindex = 0;// so will disappear for the 0.1 secs we wait until NEXTTHINK gets rid
 	pev->solid = SOLID_NOT;
 
-	SetThink ( SUB_Remove );
+	SetThink ( &CSoul::SUB_Remove );
 	pev->nextthink = gpGlobals->time + 1;// stick around long enough for the sound to finish!
 }
 

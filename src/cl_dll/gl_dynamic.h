@@ -2,7 +2,7 @@
 #ifndef GL_DYNAMIC_H
 #define GL_DYNAMIC_H
 
-#if (_WIN32 || (__unix__ && !__ANDROID__) || __APPLE__)
+#if (_WIN32 || (__unix__ && !__ANDROID__) || __APPLE__) && !defined(ULT_NO_GL_HEADERS)
 #define OPENGL_AVAILABLE 1
 #else
 #define OPENGL_AVAILABLE 0

@@ -295,7 +295,7 @@ void CShootElec::Shoot( entvars_t *pevOwner, Vector vecStart, Vector vecVelocity
 	pShoot->pev->velocity = vecVelocity;
 	pShoot->pev->owner = ENT(pevOwner);
 
-	pShoot->SetThink ( Animate );
+	pShoot->SetThink ( &CShootElec::Animate );
 	pShoot->pev->nextthink = gpGlobals->time + 0.1;
 }
 
@@ -347,7 +347,7 @@ void CShootElec :: Touch ( CBaseEntity *pOther )
 		pOther->TakeDamage( pev, pev, DamageInfo( rbSkill.bullsquidDmgSpit, DMG_GENERIC ) );
 	}
 
-	SetThink ( SUB_Remove );
+	SetThink ( &CShootElec::SUB_Remove );
 	pev->nextthink = gpGlobals->time;
 }
 

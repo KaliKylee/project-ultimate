@@ -2714,7 +2714,7 @@ void CHGruntCustomRepel::Spawn()
 	Precache( );
 	pev->solid = SOLID_NOT;
 
-	SetUse( RepelUse );
+	SetUse( &CHGruntCustomRepel::RepelUse );
 }
 
 void CHGruntCustomRepel::Precache()
@@ -2744,7 +2744,7 @@ void CHGruntCustomRepel::RepelUse ( CBaseEntity *pActivator, CBaseEntity *pCalle
 	pBeam->PointEntInit( pev->origin + Vector(0,0,112), pGrunt->entindex() );
 	pBeam->SetFlags( BEAM_FSOLID );
 	pBeam->SetColor( 255, 255, 255 );
-	pBeam->SetThink( SUB_Remove );
+	pBeam->SetThink( &CHGruntCustomRepel::SUB_Remove );
 	pBeam->pev->nextthink = gpGlobals->time + -4096.0 * tr.flFraction / pGrunt->pev->velocity.z + 0.5;
 
 	UTIL_Remove( this );

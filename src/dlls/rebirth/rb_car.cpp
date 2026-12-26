@@ -209,7 +209,7 @@ void CCar :: Spawn()
 	pev->gravity		= 0.5;
 	pev->friction		= 0.5;
 
-	SetThink( HuntThink );
+	SetThink( &CCar::HuntThink );
 	pev->nextthink = gpGlobals->time + 0.1;
 	m_flNextHunt = gpGlobals->time + 1E6;
 
@@ -248,7 +248,7 @@ void CCar :: RunTask ( Task_t *pTask )
 				pev->rendercolor.z = 0;
 				StopAnimation();
 				pev->nextthink = gpGlobals->time + 0.15;
-				SetThink( SUB_Remove );
+				SetThink( &CCar::SUB_Remove );
 				int i;
 				int parts = MODEL_FRAMES( gGargGibModel3 );
 				for ( i = 0; i < 10; i++ )
@@ -267,7 +267,7 @@ void CCar :: RunTask ( Task_t *pTask )
 					pGib->pev->origin = pev->origin;
 					pGib->pev->velocity = UTIL_RandomBloodVector() * RANDOM_FLOAT( 300, 500 );
 					pGib->pev->nextthink = gpGlobals->time + 1.25;
-					pGib->SetThink( SUB_FadeOut );
+					pGib->SetThink( &CCar::SUB_FadeOut );
 				}
 				MESSAGE_BEGIN( MSG_PVS, SVC_TEMPENTITY, pev->origin );
 					WRITE_BYTE( TE_BREAKMODEL);
@@ -350,7 +350,7 @@ void SpawnExplosion3( Vector center, float randomRange, float time, int magnitud
 	pExplosion->pev->spawnflags |= SF_ENVEXPLOSION_NODAMAGE;
 
 	pExplosion->Spawn();
-	pExplosion->SetThink( CBaseEntity::SUB_CallUseToggle );
+	pExplosion->SetThink( &CBaseEntity::SUB_CallUseToggle );
 	pExplosion->pev->nextthink = gpGlobals->time + time;
 }
 void CCar::DeathEffect()

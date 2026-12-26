@@ -5,7 +5,11 @@
 #ifdef _WIN32
 #include <windows.h>
 #endif
+#if defined(__ANDROID__) || defined(ULT_NO_GL_HEADERS)
+#include "../gl_shim.h"
+#else
 #include <GL/gl.h>
+#endif
 
 namespace rb {
 struct RBGL

@@ -1128,7 +1128,7 @@ else
 {
 // no more grenades!
 m_pPlayer->pev->weapons &= ~(1<<WEAPON_C4);
-SetThink( DestroyItem );
+SetThink( &Cc4::DestroyItem );
 pev->nextthink = gpGlobals->time + 0.1;
 }
 
