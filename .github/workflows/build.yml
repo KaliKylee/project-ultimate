@@ -1,0 +1,79 @@
+name: build
+
+on:
+  workflow_dispatch:
+  push:
+    paths-ignore:
+      - "README.md"
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    steps:
+    - name: Checkout
+      uses: actions/checkout@v4
+      with:
+        submodules: recursive
+
+    - name: Set up JDK 17
+      uses: actions/setup-java@v4
+      with:
+        distribution: temurin
+        java-version: "17"
+
+    - name: Install NDK and CMake
+      run: |
+        SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+        SDKMANAGER="$SDK/cmdline-tools/latest/bin/sdkmanager"
+        [ -x "$SDKMANAGER" ] || SDKMANAGER="$(ls -d "$SDK"/cmdline-tools/*/bin/sdkmanager | head -n 1)"
+        echo "sdkmanager: $SDKMANAGER"
+        yes | "$SDKMANAGER" --licenses > /dev/null || true
+        "$SDKMANAGER" "ndk;26.1.10909125" "cmake;3.22.1"
+
+    - name: Build APK (armeabi-v7a, arm64-v8a, x86, x86_64)
+      working-directory: android
+      run: |
+        chmod +x gradlew
+        ./gradlew assembleRelease --no-daemon
+
+    - name: Extract libs
+      run: |
+        mkdir -p out
+        cp android/app/build/outputs/apk/release/*.apk out/project-ultimate.apk
+        unzip -o out/project-ultimate.apk "lib/*" -d out/libs
+        find out/libs -type f | sort
+
+    - name: Show APK info
+      run: |
+        SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+        AAPT2="$(ls -d "$SDK"/build-tools/*/aapt2 | sort -V | tail -n 1)"
+        "$AAPT2" dump badging out/project-ultimate.apk | grep -E "^(package|application-label|native-code|sdkVersion|launchable-activity)" || true
+        unzip -l out/project-ultimate.apk | grep -E "assets/" || true
+
+    - name: Collect libs with symbols (para analise de crash)
+      run: |
+        mkdir -p out/symbols
+        for f in $(find android/app/build/intermediates -path "*cxx*" -path "*/obj/*" -name "*.so" 2>/dev/null); do
+          abi=$(basename "$(dirname "$f")")
+          mkdir -p "out/symbols/$abi"
+          cp "$f" "out/symbols/$abi/"
+        done
+        find out/symbols -type f | sort
+
+    - name: Upload APK (launcher)
+      uses: actions/upload-artifact@v4
+      with:
+        name: ultimate-android-apk
+        path: out/project-ultimate.apk
+
+    - name: Upload Android libs (32 e 64 bits)
+      uses: actions/upload-artifact@v4
+      with:
+        name: ultimate-android-libs
+        path: out/libs
+
+    - name: Upload libs com simbolos (crash)
+      uses: actions/upload-artifact@v4
+      with:
+        name: ultimate-libs-symbols
+        path: out/symbols
