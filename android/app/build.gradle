@@ -10,7 +10,7 @@ android {
 
     defaultConfig {
         applicationId 'com.projectultimate.mod'
-        versionName 'v0.1'
+        versionName 'v3.5'
         versionCode getBuildNum()
         minSdkVersion 21
         targetSdk 34

@@ -77,7 +77,7 @@ public class MainActivity extends Activity {
 
     private EditText gameArgsInput;
 
-    private static final String MOD_VERSION = "v0.1";
+    private static final String MOD_VERSION = "v3.5";
 
     private static final String URL_GITHUB = "https://github.com/KaliKylee/hlsdk-portable/tree/half-force";
     private static final String URL_YOUTUBE = "https://youtube.com/@kalikyle3";
@@ -90,19 +90,19 @@ public class MainActivity extends Activity {
         {"USDT  \u2022  Solana", "G8br5Hgu9jSV1d84g7LfeNMBDJYRwwhntBBebA52QdLk"},
     };
 
-    private static final int BG = 0xFF111111;
-    private static final int PANEL = 0xFF1B1B1C;
-    private static final int ACCENT = 0xFFE63950;
-    private static final int ACCENT_DARK = 0xFF3A0A12;
-    private static final int SOFT = 0xFFD9747F;
-    private static final int EDGE = 0xFF7A2A35;
+    private static final int BG = 0xFF0B1220;
+    private static final int PANEL = 0xFF121C30;
+    private static final int ACCENT = 0xFF2F8CFF;
+    private static final int ACCENT_DARK = 0xFF0E2A52;
+    private static final int SOFT = 0xFF7DB8FF;
+    private static final int EDGE = 0xFF2A4F86;
 
     private static final String ACTION_MOD = "su.xash.engine.MOD";
 
     private static final String XASH_DIR = "/storage/emulated/0/xash";
 
     private static final String URL_VALVE = "https://www.dropbox.com/scl/fi/917y7zdtoycwn0grjt28i/valve.zip?rlkey=9dexlaia9mluk5ull27omf2u2&st=cpr4epvh&dl=0";
-    private static final String URL_ULT = "";
+    private static final String URL_ULT = "https://www.dropbox.com/scl/fi/30mb64paakp6g8oi3p42h/ultimate.zip?rlkey=52x7ayy1scncjd5snvj8p2z9z&st=f72rjxq0&dl=0";
 
     private static final int REQ_STORAGE = 4021;
 
@@ -249,7 +249,7 @@ public class MainActivity extends Activity {
                     URL_VALVE, "valve", "valve.zip"),
             new DownloadItem(
                     "ultimate",
-                    "Project Ultimate (Project Ultimate Files)",
+                    "Project Ultimate v3.5 (Project Ultimate Files)",
                     "Arquivos necess\u00e1rios para o mod",
                     URL_ULT, GAMEDIR, "ultimate.zip")
         };
