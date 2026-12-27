@@ -146,6 +146,9 @@ DECL( void, glGenBuffers, ( GLsizei, GLuint * ))
 DECL( void, glDeleteBuffers, ( GLsizei, const GLuint * ))
 DECL( void, glBindBuffer, ( GLenum, GLuint ))
 DECL( void, glBufferData, ( GLenum, ptrdiff_t, const void *, GLenum ))
+DECL( void *, glMapBufferRange, ( GLenum, ptrdiff_t, ptrdiff_t, unsigned ))
+DECL( void, glGetBufferParameteriv, ( GLenum, GLenum, GLint * ))
+DECL( void, glGetAttachedShaders, ( GLuint, GLsizei, GLsizei *, GLuint * ))
 DECL( void, glGenVertexArrays, ( GLsizei, GLuint * ))
 DECL( void, glDeleteVertexArrays, ( GLsizei, const GLuint * ))
 DECL( void, glBindVertexArray, ( GLuint ))
@@ -230,7 +233,7 @@ static void GLES_LoadReal( void )
 	LOAD( glLinkProgram ); LOAD( glGetProgramiv ); LOAD( glGetProgramInfoLog ); LOAD( glDeleteProgram );
 	LOAD( glDeleteShader ); LOAD( glBindAttribLocation ); LOAD( glGetUniformLocation ); LOAD( glUniformMatrix4fv );
 	LOAD( glUniform1f ); LOAD( glUniform1i ); LOAD( glGenBuffers ); LOAD( glDeleteBuffers ); LOAD( glBindBuffer );
-	LOAD( glBufferData ); LOAD( glGenVertexArrays ); LOAD( glDeleteVertexArrays ); LOAD( glBindVertexArray );
+	LOAD( glBufferData ); LOAD( glMapBufferRange ); LOAD( glGetBufferParameteriv ); LOAD( glGetAttachedShaders ); LOAD( glGenVertexArrays ); LOAD( glDeleteVertexArrays ); LOAD( glBindVertexArray );
 	LOAD( glEnableVertexAttribArray ); LOAD( glDisableVertexAttribArray ); LOAD( glVertexAttribPointer );
 	LOAD( glVertexAttrib4f ); LOAD( glDrawArrays ); LOAD( glDrawElements ); LOAD( glDrawRangeElements );
 	LOAD( glDrawBuffers ); LOAD( glBindFramebuffer ); LOAD( glTexImage2D ); LOAD( glTexImage3D );
@@ -1123,6 +1126,36 @@ static void APIENTRY GLES_BindFramebuffer( GLenum target, GLuint fbo )
 	r_glBindFramebuffer( target, fbo );
 }
 
+// ARB_shader_objects glGetAttachedObjects: only programs have attached objects
+static void APIENTRY GLES_GetAttachedObjects( GLuint program, GLsizei maxCount, GLsizei *count, GLuint *objects )
+{
+	if( r_glGetAttachedShaders )
+		r_glGetAttachedShaders( program, maxCount, count, objects );
+	else if( count )
+		*count = 0;
+}
+
+// ES has no glMapBuffer: map the whole buffer with glMapBufferRange
+static void *APIENTRY GLES_MapBuffer( GLenum target, GLenum access )
+{
+	GLint size = 0;
+	unsigned flags;
+
+	if( !r_glMapBufferRange || !r_glGetBufferParameteriv )
+		return NULL;
+
+	r_glGetBufferParameteriv( target, 0x8764 /* GL_BUFFER_SIZE */, &size );
+
+	switch( access )
+	{
+	case 0x88B8: flags = 0x0001; break;			// GL_READ_ONLY -> MAP_READ_BIT
+	case 0x88B9: flags = 0x0002 | 0x0008; break;	// GL_WRITE_ONLY -> MAP_WRITE_BIT | MAP_INVALIDATE_BUFFER_BIT
+	default: flags = 0x0001 | 0x0002; break;	// GL_READ_WRITE
+	}
+
+	return r_glMapBufferRange( target, 0, size, flags );
+}
+
 static void APIENTRY GLES_DrawBuffer( GLenum mode )
 {
 	GLenum buf = mode;
@@ -1327,7 +1360,7 @@ static const EmuEntry g_emu[] =
 	EMU( "glHint", GLES_Hint ), EMU( "glClearDepth", GLES_ClearDepth ), EMU( "glDepthRange", GLES_DepthRange ),
 	EMU( "glBindVertexArray", GLES_BindVertexArray ), EMU( "glBindBuffer", GLES_BindBuffer ),
 	EMU( "glBindFramebuffer", GLES_BindFramebuffer ),
-	EMU( "glDrawBuffer", GLES_DrawBuffer ), EMU( "glReadBuffer", GLES_ReadBuffer ),
+	EMU( "glDrawBuffer", GLES_DrawBuffer ), EMU( "glReadBuffer", GLES_ReadBuffer ), EMU( "glMapBuffer", GLES_MapBuffer ), EMU( "glGetAttachedObjects", GLES_GetAttachedObjects ),
 	EMU( "glFramebufferTexture3D", GLES_FramebufferTexture3D ),
 	EMU( "glBeginQuery", GLES_BeginQuery ), EMU( "glEndQuery", GLES_EndQuery ), EMU( "glGetQueryObjectiv", GLES_GetQueryObjectiv ),
 	EMU( "glTexImage2D", GLES_TexImage2D ), EMU( "glTexImage3D", GLES_TexImage3D ),
@@ -1349,7 +1382,7 @@ static const char *g_stubNames[] =
 	"glTexEnvi", "glPixelStoref", "glTexImage1D", "glTexSubImage1D", "glCopyTexImage1D", "glCopyTexSubImage1D",
 	"glGetTexImage", "glGetTexEnviv", "glPolygonMode", "glPolygonStipple", "glGetClipPlane", "glShadeModel",
 	"glFogfv", "glFogf", "glFogi", "glMultiTexCoord1f", "glMultiTexCoord3f", "glMultiTexCoord4f", "glVertexAttrib4ubv",
-	"glGetAttachedObjects", "glMapBuffer", "glFramebufferTexture1D", "glAlphaToCoverageDitherControl",
+	"glFramebufferTexture1D", "glAlphaToCoverageDitherControl",
 	NULL
 };
 
@@ -1398,7 +1431,7 @@ void *GLES_GetProcAddress( const char *name, bool allowStub )
 	p = GLES_Real( name );
 	if( p ) return p;
 
-	if( allowStub )
+	if( allowStub || GLES_NameIs( name, "glFramebufferTexture1D" ))
 	{
 		for( int i = 0; g_stubNames[i]; i++ )
 		{

@@ -23,7 +23,7 @@ varying vec2		var_TexCoord;
 float GetLogLuminance(vec3 source)
 {
 	float lum = GetLuminance(source);
-	return lum / (1 + lum);
+	return lum / (1.0 + lum);
 }
 
 void main()

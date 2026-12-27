@@ -7,7 +7,9 @@
 #include "gl_imgui_backend.h"
 #include "gl_es_compat.h"
 
-static bool g_imguiDisabled = false;
+// disabled on GLES, and "not started" until Initialize() ran: GL_Shutdown() also runs when
+// the renderer fails to start, and then ImGui was never created
+static bool g_imguiDisabled = true;
 
 CImGuiManager &g_ImGuiManager = CImGuiManager::GetInstance();
 
@@ -25,6 +27,7 @@ void CImGuiManager::Initialize()
         return;
     }
 
+    g_imguiDisabled = false;
     ImGui::CreateContext();
     SetupConfig();
     LoadFonts();
@@ -50,6 +53,7 @@ void CImGuiManager::Terminate()
 
     m_WindowSystem.Terminate();
     m_pBackend->Shutdown();
+    g_imguiDisabled = true;
 }
 
 void CImGuiManager::NewFrame()

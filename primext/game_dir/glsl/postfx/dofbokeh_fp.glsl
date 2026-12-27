@@ -29,14 +29,14 @@ uniform sampler2D		u_DepthMap;
 
 varying vec2		var_TexCoord;
 
-float	width = u_ScreenWidth;	// texture width
-float	height = u_ScreenHeight;	// texture height
-vec2	texel = vec2( 1.0 / width, 1.0 / height );
+#define width		u_ScreenWidth	// texture width
+#define height		u_ScreenHeight	// texture height
+#define texel		vec2( 1.0 / u_ScreenWidth, 1.0 / u_ScreenHeight )
 
 // make sure that these two values are the same for your camera, otherwise distances will be wrong.\n
 
 float	znear = Z_NEAR;		// camera clipping start
-float	zfar = u_zFar;		// camera clipping end
+#define zfar		u_zFar		// camera clipping end
 
 //------------------------------------------
 // user variables
