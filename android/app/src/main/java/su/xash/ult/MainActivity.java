@@ -539,6 +539,12 @@ public class MainActivity extends Activity {
                     .getString(PREF_GAME_ARGS, DEFAULT_GAME_ARGS);
         }
 
+        // The PrimeXT renderer needs an OpenGL ES 3 context: without -ref the engine
+        // falls back to gles1 (ES 1.1) and the renderer cannot start
+        if (!(" " + gameArgs + " ").contains(" -ref ")) {
+            gameArgs = ("-ref gles3compat " + gameArgs).trim();
+        }
+
         if (!gameArgs.isEmpty()) {
             game.putExtra("argv", gameArgs);
         }

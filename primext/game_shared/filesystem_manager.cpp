@@ -32,14 +32,29 @@ bool fs::CFilesystemManager::Initialize()
 {
 	assert(m_pFileSystem == nullptr);
 
-	std::string path;
+	dllhandle_t filesystemModule = nullptr;
 #if XASH_ANDROID
-	path = fmt::format("{}/lib{}", getenv("XASH3D_ENGLIBDIR"), "filesystem_stdio." OS_LIB_EXT);
+	// The engine has already loaded its filesystem library: take the loaded
+	// copy by soname first, then fall back to the directories the engine
+	// exports (XASH3D_ENGLIBDIR is not set by current engines, hence the checks).
+	filesystemModule = dlopen("libfilesystem_stdio.so", RTLD_NOW | RTLD_NOLOAD);
+	const char *dirs[] = { getenv("XASH3D_ENGLIBDIR"), getenv("XASH3D_GAMELIBDIR") };
+	for (const char *dir : dirs)
+	{
+		if (filesystemModule)
+			break;
+		if (dir && dir[0])
+		{
+			std::string path = std::string(dir) + "/libfilesystem_stdio.so";
+			filesystemModule = LoadLibrary(path.c_str());
+		}
+	}
+	if (!filesystemModule)
+		filesystemModule = LoadLibrary("libfilesystem_stdio.so");
 #else
-	path = ("filesystem_stdio." OS_LIB_EXT);
+	std::string path("filesystem_stdio." OS_LIB_EXT);
+	filesystemModule = LoadLibrary(path.c_str());
 #endif
-
-	dllhandle_t filesystemModule = LoadLibrary(path.c_str());
 	if (!filesystemModule) {
 		return false;
 	}
