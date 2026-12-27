@@ -146,7 +146,7 @@ LightingData ComputeLightingBRDF(vec3 N, vec3 V, vec3 L, vec3 albedo, vec3 light
 	vec3 F    = fresnelSchlick(max(dot(H, V), 0.0), F0);
 		
 	vec3 numerator    = NDF * G * F; 
-	float denominator = 4 * max(dot(N, V), 0.0) * max(dot(N, L), 0.0);
+	float denominator = 4.0 * max(dot(N, V), 0.0) * max(dot(N, L), 0.0);
 	vec3 specular = numerator / max(denominator, 0.0001);
 	
 	// kS is equal to Fresnel

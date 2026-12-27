@@ -5,6 +5,9 @@
 #include "enginecallback.h"
 #include "vgui_support_int.h"
 #include "gl_imgui_backend.h"
+#include "gl_es_compat.h"
+
+static bool g_imguiDisabled = false;
 
 CImGuiManager &g_ImGuiManager = CImGuiManager::GetInstance();
 
@@ -16,6 +19,12 @@ CImGuiManager &CImGuiManager::GetInstance()
 
 void CImGuiManager::Initialize()
 {
+    if (GLES_IsActive())
+    {
+        g_imguiDisabled = true;
+        return;
+    }
+
     ImGui::CreateContext();
     SetupConfig();
     LoadFonts();
@@ -28,11 +37,17 @@ void CImGuiManager::Initialize()
 
 void CImGuiManager::VidInitialize()
 {
+    if (g_imguiDisabled)
+        return;
+
     m_WindowSystem.VidInitialize();
 }
 
 void CImGuiManager::Terminate()
 {
+    if (g_imguiDisabled)
+        return;
+
     m_WindowSystem.Terminate();
     m_pBackend->Shutdown();
 }
@@ -41,7 +56,7 @@ void CImGuiManager::NewFrame()
 {
     // Project: Ultimate: the engine gives its VGUI interface to the mod's VGUI
     // support module, so PrimeXT's editor UI is simply off then
-    if (!g_VguiApiFuncs)
+    if (g_imguiDisabled || !g_VguiApiFuncs)
         return;
     m_pBackend->NewFrame();
     UpdateMouseState();
@@ -59,7 +74,7 @@ void CImGuiManager::NewFrame()
 */
 bool CImGuiManager::KeyInput(bool keyDown, int keyNumber, const char *bindName)
 {
-    if (!g_VguiApiFuncs)
+    if (g_imguiDisabled || !g_VguiApiFuncs)
         return true;
     if (m_WindowSystem.CursorRequired()) {
         HandleKeyInput(keyDown, keyNumber);

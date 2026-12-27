@@ -18,6 +18,7 @@ GNU General Public License for more details.
 #include "hud.h"
 #include "utils.h"
 #include "gl_local.h"
+#include "gl_es_compat.h"
 #include <stringlib.h>
 #include "gl_world.h"
 #include "gl_decals.h"
@@ -487,7 +488,7 @@ static void GL_CheckExtension( const char *name, const dllfunc_t *funcs, const c
 	ALERT( at_aiconsole, "GL_CheckExtension: %s ", name );
 
 	// check if name is a name of OpenGL extension and look for it in extensions string
-	if(( name[2] == '_' || name[3] == '_' ) && !Q_strstr( glConfig.extensions_string, name ))
+	if(( name[2] == '_' || name[3] == '_' ) && !( GLES_IsActive() ? GLES_ExtensionAvailable( name ) : ( Q_strstr( glConfig.extensions_string, name ) != NULL )))
 	{
 		GL_SetExtension( r_ext, false );	// update render info
 		ALERT( at_aiconsole, "- ^1failed\n" );
@@ -518,7 +519,9 @@ static void GL_CheckExtension( const char *name, const dllfunc_t *funcs, const c
 	for( func = funcs; func && func->name != NULL; func++ )
 	{
 		// functions are cleared before all the extensions are evaluated
-		if(!(*func->func = (void *)GL_GetProcAddress( func->name )))
+		void *proc = GLES_IsActive() ? GLES_GetProcAddress( func->name, r_ext == R_OPENGL_110 || r_ext == R_OPENGL_200 ) : (void *)GL_GetProcAddress( func->name );
+
+		if(!( *func->func = proc ))
 			GL_SetExtension( r_ext, false ); // one or more functions are invalid, extension will be disabled
 	}
 
@@ -530,6 +533,14 @@ static void GL_CheckExtension( const char *name, const dllfunc_t *funcs, const c
 
 static void GL_InitExtensions( void )
 {
+	{
+		typedef const unsigned char *( APIENTRY *pfnGetString )( unsigned int );
+		pfnGetString getString = (pfnGetString)GL_GetProcAddress( "glGetString" );
+
+		if( getString && GLES_Detect(( const char * )getString( 0x1F02 )))
+			ALERT( at_console, "OpenGL ES %d.%d context detected, using the GLES compatibility layer\n", GLES_MajorVersion(), GLES_MinorVersion( ));
+	}
+
 	// initialize gl extensions
 	GL_CheckExtension("OpenGL 1.1.0", opengl_110funcs, NULL, R_OPENGL_110);
 	GL_CheckExtension("OpenGL 2.0", opengl_200funcs, NULL, R_OPENGL_200);
@@ -563,7 +574,9 @@ static void GL_InitExtensions( void )
 		glConfig.hardware_type = GLHW_RADEON;
 	else glConfig.hardware_type = GLHW_GENERIC;
 
-	glConfig.version = Q_atof( glConfig.version_string );
+	if( GLES_IsActive( ))
+		glConfig.version = GLES_MajorVersion() + GLES_MinorVersion() * 0.1f;
+	else glConfig.version = Q_atof( glConfig.version_string );
 	glConfig.debug_context = gEngfuncs.CheckParm("-gldebug", NULL) != 0;
 
 	Msg( "GL_VERSION: %g\n", glConfig.version );
@@ -684,6 +697,8 @@ static void GL_InitExtensions( void )
 	}
 
 	GL_CheckExtension("GL_ARB_get_program_binary", binaryshaderfuncs, "gl_binaryshader", R_BINARY_SHADER_EXT);
+	if( GLES_IsActive( ))
+		GL_SetExtension( R_BINARY_SHADER_EXT, false );
 	GL_CheckExtension("GL_ARB_depth_texture", NULL, "gl_depthtexture", R_DEPTH_TEXTURE);
 	GL_CheckExtension("GL_ARB_shadow", NULL, "gl_arb_shadow", R_SHADOW_EXT);
 	GL_CheckExtension("GL_ARB_texture_rectangle", NULL, "gl_texture_rectangle", R_TEXTURE_2D_RECT_EXT, true);
@@ -723,7 +738,7 @@ static void GL_InitExtensions( void )
 	//if( glConfig.hardware_type == GLHW_RADEON && glConfig.max_vertex_uniforms > 512 )
 	//	glConfig.max_vertex_uniforms /= 4; // only radion returns count of floats other returns count of vec4
 
-	glConfig.max_skinning_bones = bound( 0, ( Q_max( glConfig.max_vertex_uniforms - MAX_RESERVED_UNIFORMS, 0 ) / 7 ), MAXSTUDIOBONES );
+	glConfig.max_skinning_bones = bound( 0, ( Q_max( glConfig.max_vertex_uniforms - MAX_RESERVED_UNIFORMS, 0 ) / ( GLES_IsActive() ? 8 : 7 )), MAXSTUDIOBONES );
 
 	if( glConfig.max_skinning_bones < 32 )
 	{
@@ -1089,6 +1104,8 @@ void GL_Shutdown( void )
 	GL_FreeGPUShaders();
 	GL_FreeDrawbuffers();
 	g_ImGuiManager.Terminate();
+
+	GLES_Shutdown();
 
 	// now all extensions are disabled
 	memset( glConfig.extension, 0, sizeof( glConfig.extension[0] ) * R_EXTCOUNT );

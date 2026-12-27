@@ -18,6 +18,7 @@ GNU General Public License for more details.
 #include "utils.h"
 #include "entity_types.h"
 #include "gl_local.h"
+#include "gl_es_compat.h"
 #include <mathlib.h>
 #include "gl_aurora.h"
 #include "gl_rpart.h"
@@ -1351,13 +1352,21 @@ void HUD_BuildLightmaps( void )
 	R_StudioClearLightCache();
 }
 
+static int HUD_RenderFrameWrapped( const struct ref_viewpass_s *rvp )
+{
+	GLES_FrameBegin();
+	int result = HUD_RenderFrame( rvp );
+	GLES_FrameEnd();
+	return result;
+}
+
 //
 // Xash3D render interface
 //
 static render_interface_t gRenderInterface = 
 {
 	CL_RENDER_INTERFACE_VERSION,
-	HUD_RenderFrame,
+	HUD_RenderFrameWrapped,
 	HUD_BuildLightmaps,
 	Mod_SetOrthoBounds,
 	R_CreateStudioDecalList,

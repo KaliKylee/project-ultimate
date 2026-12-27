@@ -37,5 +37,5 @@ float AlphaSharpening(in float alpha, in float cutoff)
 float AlphaRescaling(sampler2D tex, in vec2 texCoords, in float alpha)
 {
     const float mipScale = 0.25;
-    return alpha * (1.0 + CalcMipLevel(tex, texCoords * textureSize(tex, 0)) * mipScale);
+    return alpha * (1.0 + CalcMipLevel(tex, texCoords * vec2(textureSize(tex, 0))) * mipScale);
 }

@@ -137,7 +137,7 @@ vec2 VogelDiskSample(int sampleIndex, int samplesCount, float phi)
 {
 	float goldenAngle = 2.4;
 	float r = sqrt(float(sampleIndex) + 0.5) * inversesqrt(float(samplesCount));
-	float theta = sampleIndex * goldenAngle + phi;
+	float theta = float(sampleIndex) * goldenAngle + phi;
 	return r * vec2(cos(theta), sin(theta));
 }
 

@@ -128,7 +128,7 @@ vec3 ParallaxOcclusionMap( const in vec2 texCoord, const in vec3 viewVec )
 
 	vec4 intersect = vec4( delta * PARALLAX_STEPS, delta * PARALLAX_STEPS + texCoord );
 
-	float t = 0;
+	float t = 0.0;
 
 	for( int i = 0; i < 10; i++ )
 	{

@@ -18,6 +18,7 @@ GNU General Public License for more details.
 #include "const.h"
 #include "ref_params.h"
 #include "gl_local.h"
+#include "gl_es_compat.h"
 #include <mathlib.h>
 #include <stringlib.h>
 #include "gl_shader.h"
@@ -716,7 +717,9 @@ static bool GL_ProcessShader( glsl_program_t *program, const char *filename, GLe
 		return false;
 
 	// add internal defines
-	outputFile->Printf("#version 130\n"); // OpenGL 3.0 required (because bit operations support needed)
+	if( GLES_IsActive( ))
+		outputFile->Print( GLES_ShaderPrologue( shaderType == GL_FRAGMENT_SHADER_ARB, Q_strstr( filename, "generic_vp" ) != NULL ));
+	else outputFile->Printf("#version 130\n"); // OpenGL 3.0 required (because bit operations support needed)
 	outputFile->Printf("#ifndef M_PI\n#define M_PI 3.14159265358979323846\n#endif\n");
 	outputFile->Printf("#ifndef M_PI2\n#define M_PI2 6.28318530717958647692\n#endif\n");
 
@@ -727,7 +730,7 @@ static bool GL_ProcessShader( glsl_program_t *program, const char *filename, GLe
 		outputFile->Printf("#define GLSL_SHADER_VERTEX\n");
 	}
 
-	if( GL_Support( R_TEXTURE_2D_RECT_EXT ))
+	if( !GLES_IsActive() && GL_Support( R_TEXTURE_2D_RECT_EXT ))
 	{
 		outputFile->Printf("#extension GL_ARB_texture_rectangle : enable\n"); // support texture rectangle
 	}
@@ -746,6 +749,8 @@ static bool GL_ProcessShader( glsl_program_t *program, const char *filename, GLe
 
 	int headerLines = GL_GetFileLineCount(outputFile) - 1;
 	GL_ParseFile(program, filename, 0, &inputFile, outputFile, nullptr);
+	if( GLES_IsActive( ))
+		outputFile->Print( GLES_ShaderEpilogue( shaderType == GL_FRAGMENT_SHADER_ARB ));
  	outputFile->Write("", 1); // terminator
 	GL_RebaseHeadersHierarchy(program, program->sourceUnits.back(), headerLines);
 
@@ -1167,6 +1172,9 @@ static void GL_SetDefaultVertexAttribs( glsl_program_t *shader )
 	pglBindAttribLocationARB( shader->handle, ATTR_INDEX_LIGHT_VECS, "attr_LightVecs" );
 	pglBindAttribLocationARB( shader->handle, ATTR_INDEX_LIGHT_NUMS0, "attr_LightNums0" );
 	pglBindAttribLocationARB( shader->handle, ATTR_INDEX_LIGHT_NUMS1, "attr_LightNums1" );
+
+	if( GLES_IsActive( ))
+		GLES_BindProgramAttribs( shader->handle );
 }
 
 static void GL_ParseProgramVertexAttribs( glsl_program_t *shader )
