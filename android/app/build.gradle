@@ -58,6 +58,12 @@ android {
         abortOnError false
     }
 
+    sourceSets {
+        main {
+            assets.srcDir(layout.buildDirectory.dir('generated/pxt_assets'))
+        }
+    }
+
     androidResources {
         noCompress += ''
     }
@@ -67,6 +73,15 @@ android {
             useLegacyPackaging = true
         }
     }
+}
+
+tasks.register('copyPxtGlsl', Copy) {
+    from file('../../primext/game_dir/glsl')
+    into layout.buildDirectory.dir('generated/pxt_assets/glsl')
+}
+
+tasks.matching { it.name == 'preBuild' }.configureEach {
+    dependsOn 'copyPxtGlsl'
 }
 
 static def getBuildNum() {
