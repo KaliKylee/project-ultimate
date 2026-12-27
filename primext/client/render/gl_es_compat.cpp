@@ -1552,6 +1552,8 @@ const char *GLES_ShaderPrologue( bool fragment, bool legacyAttribs )
 			"#define gl_FragColor pxt_FragColor\n"
 			"uniform int pxt_AlphaFunc;\n"
 			"uniform float pxt_AlphaRef;\n"
+			"uniform mat4 pxt_ModelViewMatrix;\n"
+			"#define gl_ModelViewMatrix pxt_ModelViewMatrix\n"
 			"#define main pxt_main\n";
 	}
 	else

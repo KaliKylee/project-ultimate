@@ -77,7 +77,7 @@ android {
 
 tasks.register('copyPxtGlsl', Copy) {
     from file('../../primext/game_dir/glsl')
-    into layout.buildDirectory.dir('generated/pxt_assets/glsl')
+    into layout.buildDirectory.dir('generated/pxt_assets/glsl_es')
 }
 
 tasks.matching { it.name == 'preBuild' }.configureEach {

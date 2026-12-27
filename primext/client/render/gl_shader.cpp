@@ -23,6 +23,13 @@ GNU General Public License for more details.
 #include <stringlib.h>
 #include "gl_shader.h"
 #include "virtualfs.h"
+
+// OpenGL ES uses its own copy of the shaders, packed only inside the launcher APK
+// (a stale "glsl" folder left in the game directory can never shadow it)
+static const char *GL_ShaderDir( void )
+{
+	return GLES_IsActive() ? "glsl_es" : "glsl";
+}
 #include "gl_world.h"
 #include "gl_decals.h"
 #include "studio.h"
@@ -461,7 +468,7 @@ static void GL_TestFile( const char *szFilename, const char *szCacheName, CVirtu
 			char incname[256];
 
 			pfile = COM_ParseLine( pfile, token );
-			Q_snprintf( incname, sizeof( incname ), "glsl/%s", token );
+			Q_snprintf( incname, sizeof( incname ), "%s/%s", GL_ShaderDir(), token );
 			if( !GL_TestSource( incname, szCacheName, &incfile ))
 				continue;
 
@@ -566,7 +573,7 @@ static void GL_ParseFile(glsl_program_t *program, const char *filename, int line
 			char incname[256];
 
 			pfile = COM_ParseLine( pfile, token );
-			Q_snprintf( incname, sizeof( incname ), "glsl/%s", token );
+			Q_snprintf( incname, sizeof( incname ), "%s/%s", GL_ShaderDir(), token );
 			if( !GL_LoadSource( incname, &incfile ))
 			{
 				fileline++;
@@ -770,10 +777,10 @@ static bool GL_LoadGPUShader( glsl_program_t *shader, const char *name, GLenum s
 	switch( shaderType )
 	{
 	case GL_VERTEX_SHADER_ARB:
-		Q_snprintf( filename, sizeof( filename ), "glsl/%s_vp.glsl", name );
+		Q_snprintf( filename, sizeof( filename ), "%s/%s_vp.glsl", GL_ShaderDir(), name );
 		break;
 	case GL_FRAGMENT_SHADER_ARB:
-		Q_snprintf( filename, sizeof( filename ), "glsl/%s_fp.glsl", name );
+		Q_snprintf( filename, sizeof( filename ), "%s/%s_fp.glsl", GL_ShaderDir(), name );
 		break;
 	default:
 		ALERT( at_error, "^1GL_LoadGPUShader: ^7unknown shader type 0x%x\n", shaderType );
@@ -839,8 +846,8 @@ static bool GL_LoadGPUBinaryShader( glsl_program_t *shader, const char *vpname, 
 		return false;
 
 	Q_snprintf( szFilename, sizeof( szFilename ), "cache/glsl/%08X.bin", checksum );
-	Q_snprintf( szVpSource, sizeof( szVpSource ), "glsl/%s_vp.glsl", vpname );
-	Q_snprintf( szFpSource, sizeof( szFpSource ), "glsl/%s_fp.glsl", fpname );
+	Q_snprintf( szVpSource, sizeof( szVpSource ), "%s/%s_vp.glsl", GL_ShaderDir(), vpname );
+	Q_snprintf( szFpSource, sizeof( szFpSource ), "%s/%s_fp.glsl", GL_ShaderDir(), fpname );
 
 	// check vertex shader source
 	if( GL_TestShader( szVpSource, szFilename ))

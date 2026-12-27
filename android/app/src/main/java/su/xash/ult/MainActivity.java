@@ -459,45 +459,6 @@ public class MainActivity extends Activity {
         }
     }
 
-    private void installShaders() {
-        File dir = new File(XASH_DIR, GAMEDIR);
-
-        if (!dir.isDirectory()) {
-            return;
-        }
-
-        try {
-            copyAssetDir("glsl", new File(dir, "glsl"));
-        } catch (IOException e) {
-            Toast.makeText(this, tr("Falha ao copiar os shaders: ", "Failed to copy shaders: ", "Error al copiar los shaders: ") + e.getMessage(), Toast.LENGTH_LONG).show();
-        }
-    }
-
-    private void copyAssetDir(String assetPath, File target) throws IOException {
-        String[] names = getAssets().list(assetPath);
-
-        if (names == null || names.length == 0) {
-            try (InputStream in = getAssets().open(assetPath);
-                 OutputStream out = new FileOutputStream(target)) {
-                byte[] buf = new byte[8192];
-                int n;
-
-                while ((n = in.read(buf)) > 0) {
-                    out.write(buf, 0, n);
-                }
-            }
-            return;
-        }
-
-        if (!target.isDirectory() && !target.mkdirs()) {
-            throw new IOException(target.getPath());
-        }
-
-        for (String name : names) {
-            copyAssetDir(assetPath + "/" + name, new File(target, name));
-        }
-    }
-
     private void launchGame() {
         String pkg = "su.xash.engine.test";
 
@@ -515,7 +476,6 @@ public class MainActivity extends Activity {
         }
 
         installTouchConfig();
-        installShaders();
 
         Intent game = new Intent();
         game.setComponent(new ComponentName(pkg, "su.xash.engine.XashActivity"));
