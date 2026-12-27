@@ -1097,6 +1097,10 @@ static void GL_ParseProgramUniforms( glsl_program_t *shader )
 		if(( location = pglGetUniformLocation( shader->handle, uniformName )) == -1 )
 			continue; // ignore built-in uniforms
 
+		// uniforms of the GLES compatibility layer replace built-in variables
+		if( GLES_IsActive() && !Q_strncmp( uniformName, "pxt_", 4 ))
+			continue;
+
 		// remove array size from name
 		Q_strncpy( cleanName, uniformName, sizeof( cleanName ));
 		char *end = Q_strchr( cleanName, '[' );

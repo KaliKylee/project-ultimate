@@ -258,7 +258,7 @@ static float	g_alphaRef = 0.0f;
 
 static bool	g_clipOn = false;
 static float	g_clipEye[4];
-static bool	g_tex2d = true;
+static bool	g_tex2d = false;
 
 static float	g_color[4] = { 1, 1, 1, 1 };
 static float	g_normal[3] = { 0, 0, 1 };
@@ -628,6 +628,7 @@ struct ImmVertex
 };
 
 static GLuint	g_immVao = 0;
+static GLuint	g_clientVao = 0;
 static GLuint	g_immVbo = 0;
 static GLuint	g_immIbo = 0;
 static GLenum	g_beginMode = 0;
@@ -643,6 +644,7 @@ static void GLES_EnsureImm( void )
 		return;
 
 	r_glGenVertexArrays( 1, &g_immVao );
+	r_glGenVertexArrays( 1, &g_clientVao );
 	r_glGenBuffers( 1, &g_immVbo );
 	r_glGenBuffers( 1, &g_immIbo );
 
@@ -863,7 +865,7 @@ static void GLES_DrawClient( GLenum mode, GLint first, GLsizei count, GLenum ity
 			memcpy( dst + (size_t)esz * i, src + (size_t)stride * i, esz );
 	}
 
-	r_glBindVertexArray( g_immVao );
+	r_glBindVertexArray( g_clientVao );
 	r_glBindBuffer( PX_ARRAY_BUFFER, g_immVbo );
 	r_glBufferData( PX_ARRAY_BUFFER, (ptrdiff_t)g_clientData.size(), g_clientData.data(), PX_STREAM_DRAW );
 
@@ -914,14 +916,43 @@ static void GLES_DrawClient( GLenum mode, GLint first, GLsizei count, GLenum ity
 		r_glBufferData( PX_ELEMENT_ARRAY_BUFFER, (ptrdiff_t)( g_clientIdx.size() * sizeof( uint16_t )), g_clientIdx.data(), PX_STREAM_DRAW );
 		r_glDrawElements( mode, (GLsizei)g_clientIdx.size(), PX_UNSIGNED_SHORT, NULL );
 	}
+	else if( mode == PX_QUADS || mode == PX_QUAD_STRIP || mode == PX_POLYGON )
+	{
+		g_clientIdx.clear();
+
+		if( mode == PX_QUADS )
+		{
+			for( GLsizei i = 0; i + 3 < count; i += 4 )
+			{
+				g_clientIdx.push_back( (uint16_t)i ); g_clientIdx.push_back( (uint16_t)( i + 1 )); g_clientIdx.push_back( (uint16_t)( i + 2 ));
+				g_clientIdx.push_back( (uint16_t)i ); g_clientIdx.push_back( (uint16_t)( i + 2 )); g_clientIdx.push_back( (uint16_t)( i + 3 ));
+			}
+		}
+		else if( mode == PX_QUAD_STRIP )
+		{
+			for( GLsizei i = 0; i + 3 < count; i += 2 )
+			{
+				g_clientIdx.push_back( (uint16_t)i ); g_clientIdx.push_back( (uint16_t)( i + 1 )); g_clientIdx.push_back( (uint16_t)( i + 2 ));
+				g_clientIdx.push_back( (uint16_t)( i + 1 )); g_clientIdx.push_back( (uint16_t)( i + 3 )); g_clientIdx.push_back( (uint16_t)( i + 2 ));
+			}
+		}
+		else
+		{
+			for( GLsizei i = 1; i + 1 < count; i++ )
+			{
+				g_clientIdx.push_back( 0 ); g_clientIdx.push_back( (uint16_t)i ); g_clientIdx.push_back( (uint16_t)( i + 1 ));
+			}
+		}
+
+		r_glBindBuffer( PX_ELEMENT_ARRAY_BUFFER, g_immIbo );
+		r_glBufferData( PX_ELEMENT_ARRAY_BUFFER, (ptrdiff_t)( g_clientIdx.size() * sizeof( uint16_t )), g_clientIdx.data(), PX_STREAM_DRAW );
+		r_glDrawElements( PX_TRIANGLES, (GLsizei)g_clientIdx.size(), PX_UNSIGNED_SHORT, NULL );
+	}
 	else
 	{
 		r_glDrawArrays( mode, 0, count );
 	}
 
-	r_glBindVertexArray( g_immVao );
-	for( int a = 0; a < 4; a++ )
-		r_glEnableVertexAttribArray( loc[a] );
 	r_glBindVertexArray( g_curVao );
 	r_glBindBuffer( PX_ARRAY_BUFFER, g_arrayBuf );
 }
@@ -1634,11 +1665,12 @@ void GLES_Shutdown( void )
 		return;
 
 	if( g_immVao ) r_glDeleteVertexArrays( 1, &g_immVao );
+	if( g_clientVao ) r_glDeleteVertexArrays( 1, &g_clientVao );
 	if( g_immVbo ) r_glDeleteBuffers( 1, &g_immVbo );
 	if( g_immIbo ) r_glDeleteBuffers( 1, &g_immIbo );
 	if( g_ffProgram ) r_glDeleteProgram( g_ffProgram );
 
-	g_immVao = g_immVbo = g_immIbo = 0;
+	g_immVao = g_clientVao = g_immVbo = g_immIbo = 0;
 	g_ffProgram = 0;
 	g_ffFailed = false;
 	g_progs.clear();
