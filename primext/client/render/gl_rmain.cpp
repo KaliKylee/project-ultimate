@@ -19,6 +19,7 @@ GNU General Public License for more details.
 #include "entity_types.h"
 #include "gl_local.h"
 #include "gl_es_compat.h"
+#include "gl_watchdog.h"
 #include <mathlib.h>
 #include "gl_aurora.h"
 #include "gl_rpart.h"
@@ -1301,9 +1302,13 @@ void HUD_ProcessModelData( model_t *mod, qboolean create, const byte *buffer )
 	if( RENDER_GET_PARM( PARM_DEDICATED_SERVER, 0 ))
 		return;
 
+	GLWD_Mark( create ? "ProcessModelData create" : "ProcessModelData free", mod->name );
+
 	if( FBitSet( mod->flags, MODEL_WORLD ))
 		R_ProcessWorldData( mod, create, buffer );
 	else R_ProcessStudioData( mod, create, buffer );
+
+	GLWD_Mark( "ProcessModelData done", mod->name );
 }
 
 BOOL HUD_SpeedsMessage( char *out, size_t size )
@@ -1339,6 +1344,8 @@ void HUD_BuildLightmaps( void )
 	if (!g_fRenderInitialized ) 
 		return;
 
+	GLWD_Mark( "BuildLightmaps" );
+
 	// put the gamma into GLSL-friendly array
 	// TODO: get rid of this
 	for (int i = 0; i < 256; i++) {
@@ -1354,6 +1361,7 @@ void HUD_BuildLightmaps( void )
 
 static int HUD_RenderFrameWrapped( const struct ref_viewpass_s *rvp )
 {
+	GLWD_Mark( "RenderFrame" );
 	GLES_FrameBegin();
 	int result = HUD_RenderFrame( rvp );
 	GLES_FrameEnd();
@@ -1391,6 +1399,8 @@ extern "C" int DLLEXPORT HUD_GetRenderInterface( int version, render_api_t *rend
 
 	// copy new physics interface
 	memcpy( &gRenderfuncs, renderfuncs, sizeof( render_api_t ));
+
+	GLWD_Start();
 
 	// fill engine callbacks
 	memcpy( callback, &gRenderInterface, iImportSize );

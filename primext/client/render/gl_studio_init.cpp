@@ -16,6 +16,7 @@ GNU General Public License for more details.
 #include "hud.h"
 #include "utils.h"
 #include "gl_local.h"
+#include "gl_watchdog.h"
 #include "com_model.h"
 #include "r_studioint.h"
 #include "pm_movevars.h"
@@ -1701,8 +1702,10 @@ mstudiocache_t *CStudioModelRenderer :: CreateStudioCache( void *srclight, int l
 	}
 
 	// materials goes first to determine bump
+	GLWD_Mark( "CreateStudioCache materials", RI->currentmodel ? RI->currentmodel->name : NULL );
 	if( unique_model ) LoadStudioMaterials ();
 	else PrecacheStudioShaders ();
+	GLWD_Mark( "CreateStudioCache build", RI->currentmodel ? RI->currentmodel->name : NULL );
 
 	// build default pose to build seamless TBN-space
 	pbones = (mstudiobone_t *)((byte *)m_pStudioHeader + m_pStudioHeader->boneindex);
@@ -1889,6 +1892,7 @@ mstudiocache_t *CStudioModelRenderer :: CreateStudioCache( void *srclight, int l
 			mstudiomesh_t *pSrc = (mstudiomesh_t *)((byte *)m_pStudioHeader + psubmodel->meshindex) + j;
 			vbomesh_t *pDst = &pModel->meshes[j];
 
+			GLWD_Mark( "MeshCreateBuffer", RI->currentmodel ? RI->currentmodel->name : NULL );
 			MeshCreateBuffer( pDst, pSrc, &m_pTempMesh[j], lightmode );
 			pDst->uniqueID = meshUniqueID++;
 		}

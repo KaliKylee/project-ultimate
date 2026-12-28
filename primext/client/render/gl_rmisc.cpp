@@ -16,6 +16,7 @@ GNU General Public License for more details.
 #include "hud.h"
 #include "utils.h"
 #include "gl_local.h"
+#include "gl_watchdog.h"
 #include "gl_studio.h"
 #include "gl_aurora.h"
 #include "gl_rpart.h"
@@ -962,6 +963,7 @@ Called always when map is changed or restarted
 */
 void GL_MapChanged( void )
 {
+	GLWD_Mark( "MapChanged" );
 	CL_NewMap();
 
 	if( !g_fRenderInitialized )

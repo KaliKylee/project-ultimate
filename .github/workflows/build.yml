@@ -9,6 +9,8 @@ on:
 jobs:
   android:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
     - name: Checkout
       uses: actions/checkout@v4
@@ -59,6 +61,23 @@ jobs:
           cp "$f" "out/symbols/$abi/"
         done
         find out/symbols -type f | sort
+
+    - name: Publish symbol tables (branch symbols)
+      if: github.ref == 'refs/heads/android-full'
+      continue-on-error: true
+      run: |
+        SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+        NM="$(ls "$SDK"/ndk/26.1.10909125/toolchains/llvm/prebuilt/*/bin/llvm-nm | head -n 1)"
+        mkdir -p sym
+        for f in out/symbols/arm64-v8a/*.so; do
+          "$NM" -C -n --defined-only "$f" | gzip -9 > "sym/$(basename "$f").arm64.txt.gz"
+        done
+        echo "${{ github.sha }}" > sym/COMMIT
+        cd sym
+        git init -q -b symbols
+        git -c user.name=ci -c user.email=ci@users.noreply.github.com add -A
+        git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -q -m "symbols for ${{ github.sha }}"
+        git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" symbols
 
     - name: Upload APK (launcher)
       uses: actions/upload-artifact@v4
