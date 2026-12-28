@@ -77,6 +77,40 @@ public class MainActivity extends Activity {
 
     private EditText gameArgsInput;
 
+    private static final String PREF_GFX_PRESET = "gfx_preset";
+    private static final String PREF_GFX_SHADOWSIZE = "gfx_shadowsize";
+    private static final String PREF_GFX_PRIMEXT = "gfx_primext";
+    private static final String PREF_GFX_T = "gfx_t_";
+
+    // id, cvar, value when on, value when off, label pt, label en, label es
+    private static final String[][] GFX_TOGGLES = {
+        {"shadows", "r_shadows", "4", "0", "Sombras", "Shadows", "Sombras"},
+        {"hdr", "gl_hdr", "1", "0", "HDR / Bloom", "HDR / Bloom", "HDR / Bloom"},
+        {"dof", "r_dof", "1", "0", "Profundidade de campo", "Depth of field", "Profundidad de campo"},
+        {"bump", "gl_bump", "1", "0", "Bump mapping", "Bump mapping", "Bump mapping"},
+        {"specular", "gl_specular", "1", "0", "Especular", "Specular", "Especular"},
+        {"parallax", "gl_parallax", "2", "0", "Parallax", "Parallax", "Parallax"},
+        {"dynlight", "gl_dynlight", "1", "0", "Luzes din\u00e2micas", "Dynamic lights", "Luces din\u00e1micas"},
+        {"cubemap", "r_cubemap_reflection", "1", "0", "Reflexos (cubemap)", "Reflections (cubemap)", "Reflejos (cubemap)"},
+        {"water", "gl_water_reflections", "1", "0", "Reflexo da \u00e1gua", "Water reflections", "Reflejo del agua"},
+        {"grass", "r_grass", "1", "0", "Grama", "Grass", "Hierba"},
+        {"pshadow", "r_renderplayershadow", "1", "0", "Sombra do jogador", "Player shadow", "Sombra del jugador"},
+        {"glows", "gl_glows", "1", "0", "Brilhos (glow)", "Glows", "Brillos"},
+    };
+
+    // presets: Minimum, Low, Medium, High (index 3 = the renderer defaults); one char per toggle above
+    private static final String[] GFX_PRESET_BITS = {
+        "000000100000",
+        "000100100001",
+        "110110110111",
+        "111111111111",
+    };
+
+    private static final int[] GFX_PRESET_SHADOW = {512, 512, 1024, 1024};
+    private static final int[] GFX_SHADOW_SIZES = {512, 1024, 2048};
+
+    private TextView gfxBtn;
+
     private static final String MOD_VERSION = "v3.5";
 
     private static final String URL_GITHUB = "https://github.com/KaliKylee/hlsdk-portable/tree/half-force";
@@ -505,6 +539,8 @@ public class MainActivity extends Activity {
             gameArgs = ("-ref gles3compat " + gameArgs).trim();
         }
 
+        gameArgs = (gameArgs + gfxArgs(gameArgs)).trim();
+
         if (!gameArgs.isEmpty()) {
             game.putExtra("argv", gameArgs);
         }
@@ -705,6 +741,27 @@ public class MainActivity extends Activity {
         supLp.topMargin = dp(12);
         col.addView(support, supLp);
 
+        gfxBtn = text("", 14, SOFT, true);
+        gfxBtn.setLetterSpacing(0.1f);
+        gfxBtn.setGravity(Gravity.CENTER);
+        gfxBtn.setBackground(ripple(box(PANEL, EDGE, 2, 14)));
+        updateGfxButton();
+
+        gfxBtn.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                showGraphicsDialog();
+            }
+        });
+
+        LinearLayout.LayoutParams gfxLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                dp(48)
+        );
+
+        gfxLp.topMargin = dp(12);
+        col.addView(gfxBtn, gfxLp);
+
         TextView langBtn = text(tr("IDIOMA", "LANGUAGE", "IDIOMA") + ": " + LANG_NAMES[lang], 14, SOFT, true);
         langBtn.setLetterSpacing(0.1f);
         langBtn.setGravity(Gravity.CENTER);
@@ -740,6 +797,333 @@ public class MainActivity extends Activity {
         col.addView(hint, hintLp);
 
         return root;
+    }
+
+    private android.content.SharedPreferences prefs() {
+        return getSharedPreferences(PREFS_NAME, MODE_PRIVATE);
+    }
+
+    private boolean gfxToggle(int i) {
+        return prefs().getBoolean(PREF_GFX_T + GFX_TOGGLES[i][0], GFX_PRESET_BITS[3].charAt(i) == '1');
+    }
+
+    private int gfxShadowSize() {
+        return prefs().getInt(PREF_GFX_SHADOWSIZE, 1024);
+    }
+
+    private boolean gfxPrimext() {
+        return prefs().getBoolean(PREF_GFX_PRIMEXT, true);
+    }
+
+    private int gfxPreset() {
+        return prefs().getInt(PREF_GFX_PRESET, 3);
+    }
+
+    private int gfxDetectPreset() {
+        for (int p = 0; p < GFX_PRESET_BITS.length; p++) {
+            boolean same = gfxShadowSize() == GFX_PRESET_SHADOW[p];
+
+            for (int i = 0; i < GFX_TOGGLES.length && same; i++) {
+                same = gfxToggle(i) == (GFX_PRESET_BITS[p].charAt(i) == '1');
+            }
+
+            if (same) {
+                return p;
+            }
+        }
+
+        return 4;
+    }
+
+    private String gfxPresetName(int p) {
+        switch (p) {
+            case 0: return tr("M\u00ednimo", "Minimum", "M\u00ednimo");
+            case 1: return tr("Baixo", "Low", "Bajo");
+            case 2: return tr("M\u00e9dio", "Medium", "Medio");
+            case 3: return tr("Alto", "High", "Alto");
+            default: return tr("Personalizado", "Custom", "Personalizado");
+        }
+    }
+
+    private void updateGfxButton() {
+        if (gfxBtn == null) {
+            return;
+        }
+
+        String s = tr("GR\u00c1FICOS", "GRAPHICS", "GR\u00c1FICOS") + ": " + gfxPresetName(gfxPreset());
+
+        if (!gfxPrimext()) {
+            s += " (engine)";
+        }
+
+        gfxBtn.setText(s);
+    }
+
+    private void applyGfxPreset(int p) {
+        android.content.SharedPreferences.Editor e = prefs().edit();
+
+        for (int i = 0; i < GFX_TOGGLES.length; i++) {
+            e.putBoolean(PREF_GFX_T + GFX_TOGGLES[i][0], GFX_PRESET_BITS[p].charAt(i) == '1');
+        }
+
+        e.putInt(PREF_GFX_SHADOWSIZE, GFX_PRESET_SHADOW[p]);
+        e.putInt(PREF_GFX_PRESET, p);
+        e.apply();
+    }
+
+    private void saveGfxPreset() {
+        prefs().edit().putInt(PREF_GFX_PRESET, gfxDetectPreset()).apply();
+    }
+
+    // "+set" commands for the saved graphics options; nothing is sent until the user opens the menu
+    private String gfxArgs(String existing) {
+        if (!prefs().contains(PREF_GFX_PRESET)) {
+            return "";
+        }
+
+        String padded = " " + existing + " ";
+        StringBuilder sb = new StringBuilder();
+
+        for (int i = 0; i < GFX_TOGGLES.length; i++) {
+            String cvar = GFX_TOGGLES[i][1];
+
+            if (padded.contains(" " + cvar + " ")) {
+                continue;
+            }
+
+            sb.append(" +set ").append(cvar).append(' ')
+                    .append(gfxToggle(i) ? GFX_TOGGLES[i][2] : GFX_TOGGLES[i][3]);
+        }
+
+        if (!padded.contains(" gl_shadowmap_size ")) {
+            sb.append(" +set gl_shadowmap_size ").append(gfxShadowSize());
+        }
+
+        if (!padded.contains(" gl_renderer ")) {
+            sb.append(" +set gl_renderer ").append(gfxPrimext() ? "1" : "0");
+        }
+
+        return sb.toString();
+    }
+
+    private TextView gfxChip(String label, boolean sel, View.OnClickListener l) {
+        TextView c = text(label, 12, sel ? ACCENT : SOFT, true);
+        c.setGravity(Gravity.CENTER);
+        c.setSingleLine(true);
+        c.setBackground(ripple(box(sel ? ACCENT_DARK : PANEL, sel ? ACCENT : EDGE, 2, 10)));
+        c.setOnClickListener(l);
+        return c;
+    }
+
+    private View gfxSwitchRow(String label, String hint, boolean on, View.OnClickListener l) {
+        LinearLayout r = new LinearLayout(this);
+        r.setOrientation(LinearLayout.HORIZONTAL);
+        r.setGravity(Gravity.CENTER_VERTICAL);
+        r.setPadding(dp(14), dp(8), dp(14), dp(8));
+        r.setMinimumHeight(dp(44));
+        r.setBackground(ripple(box(PANEL, on ? EDGE : 0xFF1B2740, 1, 10)));
+        r.setOnClickListener(l);
+
+        LinearLayout labels = new LinearLayout(this);
+        labels.setOrientation(LinearLayout.VERTICAL);
+        labels.addView(text(label, 14, 0xFFE8E8E8, false), wrap());
+
+        if (hint != null) {
+            TextView h = text(hint, 11, SOFT, false);
+            LinearLayout.LayoutParams hLp = wrap();
+            hLp.topMargin = dp(2);
+            labels.addView(h, hLp);
+        }
+
+        r.addView(labels, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+
+        TextView st = text(on ? "ON" : "OFF", 13, on ? ACCENT : 0xFF858585, true);
+        st.setGravity(Gravity.CENTER);
+        r.addView(st, new LinearLayout.LayoutParams(dp(44), ViewGroup.LayoutParams.WRAP_CONTENT));
+
+        return r;
+    }
+
+    private void fillGfxBody(final LinearLayout body) {
+        body.removeAllViews();
+
+        int preset = gfxDetectPreset();
+
+        TextView pl = text(tr("QUALIDADE", "QUALITY", "CALIDAD"), 12, SOFT, true);
+        pl.setLetterSpacing(0.08f);
+        body.addView(pl, wrap());
+
+        LinearLayout chips = new LinearLayout(this);
+        chips.setOrientation(LinearLayout.HORIZONTAL);
+
+        for (int p = 0; p < 4; p++) {
+            final int idx = p;
+
+            TextView c = gfxChip(gfxPresetName(p), preset == p, new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    applyGfxPreset(idx);
+                    fillGfxBody(body);
+                }
+            });
+
+            LinearLayout.LayoutParams cLp = new LinearLayout.LayoutParams(0, dp(40), 1f);
+
+            if (p > 0) {
+                cLp.leftMargin = dp(6);
+            }
+
+            chips.addView(c, cLp);
+        }
+
+        LinearLayout.LayoutParams chipsLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        chipsLp.topMargin = dp(8);
+        body.addView(chips, chipsLp);
+
+        if (preset == 4) {
+            TextView cu = text(gfxPresetName(4), 11, SOFT, false);
+            LinearLayout.LayoutParams cuLp = wrap();
+            cuLp.topMargin = dp(4);
+            body.addView(cu, cuLp);
+        }
+
+        TextView ol = text(tr("OP\u00c7\u00d5ES", "OPTIONS", "OPCIONES"), 12, SOFT, true);
+        ol.setLetterSpacing(0.08f);
+        LinearLayout.LayoutParams olLp = wrap();
+        olLp.topMargin = dp(16);
+        body.addView(ol, olLp);
+
+        for (int i = 0; i < GFX_TOGGLES.length; i++) {
+            final int idx = i;
+            String[] t = GFX_TOGGLES[i];
+
+            View row = gfxSwitchRow(tr(t[4], t[5], t[6]), null, gfxToggle(i), new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    prefs().edit().putBoolean(PREF_GFX_T + GFX_TOGGLES[idx][0], !gfxToggle(idx)).apply();
+                    saveGfxPreset();
+                    fillGfxBody(body);
+                }
+            });
+
+            LinearLayout.LayoutParams rLp = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            rLp.topMargin = dp(6);
+            body.addView(row, rLp);
+        }
+
+        TextView sl = text(tr("RESOLU\u00c7\u00c3O DAS SOMBRAS", "SHADOW RESOLUTION", "RESOLUCI\u00d3N DE SOMBRAS"), 12, SOFT, true);
+        sl.setLetterSpacing(0.08f);
+        LinearLayout.LayoutParams slLp = wrap();
+        slLp.topMargin = dp(16);
+        body.addView(sl, slLp);
+
+        LinearLayout sizes = new LinearLayout(this);
+        sizes.setOrientation(LinearLayout.HORIZONTAL);
+
+        for (int s = 0; s < GFX_SHADOW_SIZES.length; s++) {
+            final int size = GFX_SHADOW_SIZES[s];
+
+            TextView c = gfxChip(String.valueOf(size), gfxShadowSize() == size, new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    prefs().edit().putInt(PREF_GFX_SHADOWSIZE, size).apply();
+                    saveGfxPreset();
+                    fillGfxBody(body);
+                }
+            });
+
+            LinearLayout.LayoutParams cLp = new LinearLayout.LayoutParams(0, dp(40), 1f);
+
+            if (s > 0) {
+                cLp.leftMargin = dp(6);
+            }
+
+            sizes.addView(c, cLp);
+        }
+
+        LinearLayout.LayoutParams sizesLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        sizesLp.topMargin = dp(8);
+        body.addView(sizes, sizesLp);
+
+        TextView rl = text(tr("RENDERIZADOR", "RENDERER", "RENDERIZADOR"), 12, SOFT, true);
+        rl.setLetterSpacing(0.08f);
+        LinearLayout.LayoutParams rlLp = wrap();
+        rlLp.topMargin = dp(16);
+        body.addView(rl, rlLp);
+
+        View rr = gfxSwitchRow(
+                "PrimeXT",
+                tr("Desligado: a engine desenha o mundo com o renderizador padr\u00e3o (sem sombras e efeitos do PrimeXT).",
+                   "Off: the engine draws the world with its default renderer (no PrimeXT shadows or effects).",
+                   "Apagado: la engine dibuja el mundo con el renderizador est\u00e1ndar (sin sombras ni efectos de PrimeXT)."),
+                gfxPrimext(),
+                new View.OnClickListener() {
+                    @Override
+                    public void onClick(View v) {
+                        prefs().edit().putBoolean(PREF_GFX_PRIMEXT, !gfxPrimext()).apply();
+                        saveGfxPreset();
+                        fillGfxBody(body);
+                    }
+                });
+
+        LinearLayout.LayoutParams rrLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        rrLp.topMargin = dp(8);
+        body.addView(rr, rrLp);
+
+        TextView note = text(
+                tr("As op\u00e7\u00f5es valem na pr\u00f3xima vez que voc\u00ea tocar em PLAY. Se o mesmo par\u00e2metro estiver nos argumentos de inicializa\u00e7\u00e3o, os argumentos t\u00eam prioridade.",
+                   "Options apply the next time you tap PLAY. If the same parameter is in the startup arguments, the arguments win.",
+                   "Las opciones se aplican la pr\u00f3xima vez que toques PLAY. Si el mismo par\u00e1metro est\u00e1 en los argumentos de inicio, los argumentos tienen prioridad."),
+                11, SOFT, false
+        );
+
+        LinearLayout.LayoutParams noteLp = wrap();
+        noteLp.topMargin = dp(14);
+        body.addView(note, noteLp);
+    }
+
+    private void showGraphicsDialog() {
+        ScrollView sv = new ScrollView(this);
+
+        LinearLayout box = new LinearLayout(this);
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setPadding(dp(20), dp(20), dp(20), dp(12));
+        sv.addView(box, new ViewGroup.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+
+        TextView title = text(tr("GR\u00c1FICOS", "GRAPHICS", "GR\u00c1FICOS"), 18, ACCENT, true);
+        title.setLetterSpacing(0.15f);
+        box.addView(title, wrap());
+
+        LinearLayout body = new LinearLayout(this);
+        body.setOrientation(LinearLayout.VERTICAL);
+
+        LinearLayout.LayoutParams bodyLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        bodyLp.topMargin = dp(12);
+        box.addView(body, bodyLp);
+
+        fillGfxBody(body);
+
+        AlertDialog dlg = new AlertDialog.Builder(this)
+                .setView(sv)
+                .setPositiveButton(tr("Fechar", "Close", "Cerrar"), null)
+                .create();
+
+        dlg.setOnDismissListener(new android.content.DialogInterface.OnDismissListener() {
+            @Override
+            public void onDismiss(android.content.DialogInterface d) {
+                updateGfxButton();
+            }
+        });
+
+        dlg.getWindow().setBackgroundDrawable(box(BG, EDGE, 2, 18));
+        dlg.show();
+        dlg.getButton(AlertDialog.BUTTON_POSITIVE).setTextColor(SOFT);
     }
 
     private View linkButton(Drawable icon, String label, final String url) {
