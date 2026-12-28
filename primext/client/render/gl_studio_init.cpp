@@ -1703,8 +1703,10 @@ mstudiocache_t *CStudioModelRenderer :: CreateStudioCache( void *srclight, int l
 
 	// materials goes first to determine bump
 	GLWD_Mark( "CreateStudioCache materials", RI->currentmodel ? RI->currentmodel->name : NULL );
+	double matStart = Sys_DoubleTime();
 	if( unique_model ) LoadStudioMaterials ();
 	else PrecacheStudioShaders ();
+	GLWD_Stat( GLWD_STAT_MATERIALS, Sys_DoubleTime() - matStart );
 	GLWD_Mark( "CreateStudioCache build", RI->currentmodel ? RI->currentmodel->name : NULL );
 
 	// build default pose to build seamless TBN-space

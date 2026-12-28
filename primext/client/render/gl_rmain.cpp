@@ -1304,9 +1304,21 @@ void HUD_ProcessModelData( model_t *mod, qboolean create, const byte *buffer )
 
 	GLWD_Mark( create ? "ProcessModelData create" : "ProcessModelData free", mod->name );
 
+	double t0 = Sys_DoubleTime();
+
 	if( FBitSet( mod->flags, MODEL_WORLD ))
 		R_ProcessWorldData( mod, create, buffer );
 	else R_ProcessStudioData( mod, create, buffer );
+
+	double dt = Sys_DoubleTime() - t0;
+
+	if( create )
+	{
+		GLWD_Stat( FBitSet( mod->flags, MODEL_WORLD ) ? GLWD_STAT_WORLD : GLWD_STAT_MODEL, dt );
+
+		if( dt > 0.25 )
+			ALERT( at_console, "^3slow model^7 %s: %.0f ms\n", mod->name, dt * 1000.0 );
+	}
 
 	GLWD_Mark( "ProcessModelData done", mod->name );
 }
@@ -1362,8 +1374,25 @@ void HUD_BuildLightmaps( void )
 static int HUD_RenderFrameWrapped( const struct ref_viewpass_s *rvp )
 {
 	GLWD_Mark( "RenderFrame" );
+	GLWD_Frame();
 	GLES_FrameBegin();
 	int result = HUD_RenderFrame( rvp );
+
+	// the first frames: what the renderer returned and which GL errors it left behind
+	static int diagFrames = 0;
+
+	if( GLES_IsActive( ) && diagFrames < 6 )
+	{
+		GLenum err = pglGetError();
+		int n = 0;
+
+		diagFrames++;
+
+		while( pglGetError() != GL_NO_ERROR && ++n < 32 );
+
+		ALERT( at_console, "^3PXT^7 frame %i: result %i, first GL error 0x%x (+%i more)\n", diagFrames, result, (unsigned)err, n );
+	}
+
 	GLES_FrameEnd();
 	return result;
 }

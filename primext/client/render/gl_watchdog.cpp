@@ -36,6 +36,11 @@ static uintptr_t		g_wdPcs[WD_MAX_FRAMES];
 static volatile int		g_wdCount = 0;
 static volatile int		g_wdReady = 0;
 
+static std::atomic<long long>	g_wdStatUs[GLWD_STAT_COUNT];
+static std::atomic<int>		g_wdStatCount[GLWD_STAT_COUNT];
+static std::atomic<int>		g_wdFrames( 0 );
+static long long		g_wdStartMs = 0;
+
 static long long WD_NowMs( void )
 {
 	timespec t;
@@ -63,12 +68,24 @@ static void WD_SignalHandler( int )
 static void *WD_Thread( void * )
 {
 	int reports = 0;
+	int beat = 0;
 
 	for( ;; )
 	{
 		sleep( 1 );
 
 		long long idle = WD_NowMs() - g_wdTick.load();
+
+		// heartbeat: a timeline for the log (the engine log has no timestamps)
+		if( ++beat >= 10 )
+		{
+			beat = 0;
+			gEngfuncs.Con_Printf( "^3PXT^7 t=%llds idle=%lldms last=\"%s\" frames=%d | world %.1fs, models %d in %.1fs (materials %.1fs)\n",
+				( WD_NowMs() - g_wdStartMs ) / 1000, idle < 0 ? 0 : idle, g_wdMark, g_wdFrames.load(),
+				g_wdStatUs[GLWD_STAT_WORLD].load() / 1e6,
+				g_wdStatCount[GLWD_STAT_MODEL].load(), g_wdStatUs[GLWD_STAT_MODEL].load() / 1e6,
+				g_wdStatUs[GLWD_STAT_MATERIALS].load() / 1e6 );
+		}
 
 		if( idle < 3000 )
 			reports = 0;
@@ -122,7 +139,8 @@ void GLWD_Start( void )
 		return;
 
 	g_wdTarget = pthread_self();
-	g_wdTick.store( WD_NowMs() );
+	g_wdStartMs = WD_NowMs();
+	g_wdTick.store( g_wdStartMs );
 	snprintf( g_wdMark, sizeof( g_wdMark ), "start" );
 
 	struct sigaction sa;
@@ -150,10 +168,25 @@ void GLWD_Mark( const char *what, const char *arg )
 	g_wdTick.store( WD_NowMs() );
 }
 
+void GLWD_Stat( int slot, double seconds )
+{
+	if( slot < 0 || slot >= GLWD_STAT_COUNT ) return;
+
+	g_wdStatUs[slot].fetch_add( (long long)( seconds * 1e6 ));
+	g_wdStatCount[slot].fetch_add( 1 );
+}
+
+void GLWD_Frame( void )
+{
+	g_wdFrames.fetch_add( 1 );
+}
+
 #else
 
 void GLWD_Start( void ) { }
 void GLWD_Tick( void ) { }
 void GLWD_Mark( const char *, const char * ) { }
+void GLWD_Stat( int, double ) { }
+void GLWD_Frame( void ) { }
 
 #endif
