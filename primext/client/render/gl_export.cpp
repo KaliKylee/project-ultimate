@@ -697,8 +697,6 @@ static void GL_InitExtensions( void )
 	}
 
 	GL_CheckExtension("GL_ARB_get_program_binary", binaryshaderfuncs, "gl_binaryshader", R_BINARY_SHADER_EXT);
-	if( GLES_IsActive( ))
-		GL_SetExtension( R_BINARY_SHADER_EXT, false );
 	GL_CheckExtension("GL_ARB_depth_texture", NULL, "gl_depthtexture", R_DEPTH_TEXTURE);
 	GL_CheckExtension("GL_ARB_shadow", NULL, "gl_arb_shadow", R_SHADOW_EXT);
 	GL_CheckExtension("GL_ARB_texture_rectangle", NULL, "gl_texture_rectangle", R_TEXTURE_2D_RECT_EXT, true);
@@ -707,7 +705,21 @@ static void GL_InitExtensions( void )
 	if( GL_Support( R_BINARY_SHADER_EXT ))
 	{
 		pglGetIntegerv( GL_NUM_PROGRAM_BINARY_FORMATS, &glConfig.num_formats );
-		pglGetIntegerv( GL_PROGRAM_BINARY_FORMATS, &glConfig.binary_formats );
+
+		if( glConfig.num_formats > 0 )
+		{
+			// the query writes one value per format, so give it room for all of them
+			GLint *formats = (GLint *)calloc( glConfig.num_formats, sizeof( GLint ));
+
+			if( formats )
+			{
+				pglGetIntegerv( GL_PROGRAM_BINARY_FORMATS, formats );
+				glConfig.binary_formats = formats[0];
+				free( formats );
+			}
+			else GL_SetExtension( R_BINARY_SHADER_EXT, false );
+		}
+		else GL_SetExtension( R_BINARY_SHADER_EXT, false ); // driver keeps no binaries
 	}
 
 	if( !GL_Support( R_DEPTH_TEXTURE ) || !GL_Support( R_SHADOW_EXT ))

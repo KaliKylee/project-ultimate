@@ -834,6 +834,50 @@ static bool GL_LoadGPUShader( glsl_program_t *shader, const char *name, GLenum s
 	return true;
 }
 
+// Android: the driver program binary cache lives in the gamedir (cache/glsl).
+// Every file starts with a small header so a binary built by another APK build
+// or another GPU driver is never fed to glProgramBinary.
+#define GLES_BIN_MAGIC		0x42545850	// 'PXTB'
+#define GLES_BIN_HEADER		12		// magic, stamp, binary format
+
+static bool g_lastShaderFromCache = false;
+static int g_shaderCompiled = 0;
+static int g_shaderCached = 0;
+static double g_shaderCompileTime = 0.0;
+
+static uint GL_BinaryCacheStamp( void )
+{
+	static uint stamp = 0;
+
+	if( !stamp )
+	{
+		const char *s = va( "%s|%s|%s|%s", __DATE__, __TIME__, (const char *)pglGetString( GL_RENDERER ), (const char *)pglGetString( GL_VERSION ));
+		stamp = FILE_CRC32( s, Q_strlen( s ));
+		if( !stamp ) stamp = 1;
+	}
+
+	return stamp;
+}
+
+static void GL_ReportShaderTime( const char *name, double seconds )
+{
+	if( !GLES_IsActive( ))
+		return;
+
+	if( g_lastShaderFromCache ) g_shaderCached++;
+	else
+	{
+		g_shaderCompiled++;
+		g_shaderCompileTime += seconds;
+	}
+
+	if( !g_lastShaderFromCache && seconds > 0.5 )
+		ALERT( at_console, "^3shader^7 %s: %.0f ms (compiled)\n", name, seconds * 1000.0 );
+
+	if((( g_shaderCompiled + g_shaderCached ) % 10 ) == 0 )
+		ALERT( at_console, "^3shaders^7: %i compiled in %.1f s, %i from cache\n", g_shaderCompiled, g_shaderCompileTime, g_shaderCached );
+}
+
 static bool GL_LoadGPUBinaryShader( glsl_program_t *shader, const char *vpname, const char *fpname, uint checksum )
 {
 	char	szFilename[MAX_PATH];
@@ -849,28 +893,63 @@ static bool GL_LoadGPUBinaryShader( glsl_program_t *shader, const char *vpname, 
 	Q_snprintf( szVpSource, sizeof( szVpSource ), "%s/%s_vp.glsl", GL_ShaderDir(), vpname );
 	Q_snprintf( szFpSource, sizeof( szFpSource ), "%s/%s_fp.glsl", GL_ShaderDir(), fpname );
 
-	// check vertex shader source
-	if( GL_TestShader( szVpSource, szFilename ))
-		return false;
+	// the file time of an asset inside the APK says nothing: on Android the
+	// header stamp (APK build + GPU driver) decides if the cache is usable
+	if( !GLES_IsActive( ))
+	{
+		// check vertex shader source
+		if( GL_TestShader( szVpSource, szFilename ))
+			return false;
 
-	// check fragment shader source
-	if( GL_TestShader( szFpSource, szFilename ))
-		return false;
+		// check fragment shader source
+		if( GL_TestShader( szFpSource, szFilename ))
+			return false;
+	}
 
 	byte *aMemFile = LOAD_FILE( szFilename, &length );
 	if( !aMemFile ) return false;
 
-	pglProgramBinary( shader->handle, glConfig.binary_formats, aMemFile, length );
+	byte *binary = aMemFile;
+	int binLength = length;
+	GLenum format = (GLenum)glConfig.binary_formats;
+
+	if( GLES_IsActive( ))
+	{
+		uint magic = 0, stamp = 0;
+		uint fmt = 0;
+
+		if( length > GLES_BIN_HEADER )
+		{
+			memcpy( &magic, aMemFile, 4 );
+			memcpy( &stamp, aMemFile + 4, 4 );
+			memcpy( &fmt, aMemFile + 8, 4 );
+		}
+
+		if( magic != GLES_BIN_MAGIC || stamp != GL_BinaryCacheStamp( ))
+		{
+			FREE_FILE( aMemFile );
+			return false;
+		}
+
+		binary = aMemFile + GLES_BIN_HEADER;
+		binLength = length - GLES_BIN_HEADER;
+		format = (GLenum)fmt;
+	}
+
+	pglProgramBinary( shader->handle, format, binary, binLength );
 	pglGetProgramiv( shader->handle, GL_LINK_STATUS, &linked );
-	SetBits( shader->status, SHADER_FRAGMENT_COMPILED|SHADER_VERTEX_COMPILED );
 	FREE_FILE( aMemFile );
 
 	if( linked )
 	{
 		ALERT( at_aiconsole, "^2GL_LoadGPUBinaryShader: ^7loaded \"%s\" from \"%s\"\n", shader->name, szFilename);
-		SetBits( shader->status, SHADER_PROGRAM_LINKED );
+		SetBits( shader->status, SHADER_FRAGMENT_COMPILED|SHADER_VERTEX_COMPILED|SHADER_PROGRAM_LINKED );
+		g_lastShaderFromCache = true;
 		return true;
 	}
+
+	// a stale or foreign binary: drop the error and compile from source
+	while( pglGetError() != GL_NO_ERROR );
 
 	return false;
 }
@@ -891,9 +970,28 @@ static bool GL_SaveGPUBinaryShader(glsl_program_t *shader, uint checksum)
 	if (length <= 0) 
 		return false;
 
-	binary = (byte *)malloc(length);
-	pglGetProgramBinary(shader->handle, length, NULL, &outFormat, binary);
-	result = SAVE_FILE(szFilename, binary, length);
+	int hdr = GLES_IsActive( ) ? GLES_BIN_HEADER : 0;
+
+	binary = (byte *)malloc(length + hdr);
+	if( !binary ) return false;
+	GLsizei written = 0;
+	pglGetProgramBinary(shader->handle, length, &written, &outFormat, binary + hdr);
+
+	if( written <= 0 )
+	{
+		free( binary );
+		return false;
+	}
+
+	if( hdr )
+	{
+		uint magic = GLES_BIN_MAGIC, stamp = GL_BinaryCacheStamp( ), fmt = (uint)outFormat;
+		memcpy( binary, &magic, 4 );
+		memcpy( binary + 4, &stamp, 4 );
+		memcpy( binary + 8, &fmt, 4 );
+	}
+
+	result = SAVE_FILE(szFilename, binary, written + hdr);
 	free(binary);
 
 	if (result != 0)
@@ -1307,6 +1405,8 @@ static glsl_program_t *GL_CreateUberShader( GLint slot, const char *glname, cons
 	Q_strncpy(shader->name, glname, sizeof(shader->name));
 	Q_strncpy(shader->options, options, sizeof(shader->options));
 
+	g_lastShaderFromCache = false;
+
 	if( !GL_LoadGPUBinaryShader( shader, vpname, fpname, checksum ))
 	{
 		if (vpname)
@@ -1396,6 +1496,7 @@ word GL_FindUberShader( const char *glname, const char *options )
 	prog = GL_CreateUberShader( i, glname, glname, glname, options, checksum );
 	double end = Sys_DoubleTime();
 	r_buildstats.compile_shaders += (end - start);
+	GL_ReportShaderTime( glname, end - start );
 
 	if( RENDER_GET_PARM( PARM_CLIENT_ACTIVE, 0 ))
 		r_buildstats.total_buildtime += (end - start);
@@ -1440,6 +1541,7 @@ word GL_FindShader( const char *glname, const char *vpname, const char *fpname, 
 	prog = GL_CreateUberShader( i, glname, vpname, fpname, options, checksum );
 	double end = Sys_DoubleTime();
 	r_buildstats.compile_shaders += (end - start);
+	GL_ReportShaderTime( glname, end - start );
 
 	if( RENDER_GET_PARM( PARM_CLIENT_ACTIVE, 0 ))
 		r_buildstats.total_buildtime += (end - start);
